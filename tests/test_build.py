@@ -226,7 +226,8 @@ class BuildTests(unittest.TestCase):
                           "the-good-the-bart-and-the-loki"}
             self.assertTrue(all(record["releases"] ==
                                 [{"language": "en", "date": record["original_air_date"]}] +
-                                ([{"language": "fr-CA", "network": "Disney+"}] if ident in fr_ca_dubs else [])
+                                ([{"language": "fr-CA", "network": "Disney+"},
+                                  {"language": "fr-FR", "network": "Disney+"}] if ident in fr_ca_dubs else [])
                                 for ident, record in disney_shorts.items()))
             self.assertEqual(disney_shorts["the-force-awakens-from-its-nap"]["original_air_date"],
                              "2021-05-04")
