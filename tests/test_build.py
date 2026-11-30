@@ -28,7 +28,8 @@ class BuildTests(unittest.TestCase):
                 {"language": "en", "date": "2009-03-22", "country": "US", "network": "FOX"},
                 {"language": "fr-FR", "date": "2009-03-10", "country": "FR", "network": "Canal+"},
                 {"language": "en", "date": "2009-03-17", "country": "GB", "network": "Sky1"},
-                {"language": "fr-CA", "country": "CA", "network": "TQS <test>"},
+                {"language": "fr-CA", "country": "CA", "network": "TQS <test>",
+                 "network_episode_number": 12},
             ],
         }
         self.assertEqual(module.first_english_date(record), "2009-03-17")
@@ -42,6 +43,7 @@ class BuildTests(unittest.TestCase):
                                                                             guide.index('id="s20e14-releases"')))
         self.assertIn('data-i18n="releaseDateUnknown">Date not recorded', guide)
         self.assertIn('TQS &lt;test&gt;', guide)
+        self.assertIn('data-i18n="networkEpisodeNumber" data-number="12">Network-listed episode no. 12', guide)
         self.assertNotIn('TQS <test>', guide)
 
     def test_episode_guide_escapes_metadata_and_links_only_known_ids(self):
@@ -154,8 +156,20 @@ class BuildTests(unittest.TestCase):
                                 for item in episodes["s20e14"]["releases"]))
             self.assertIn({"language": "fr-CA", "date": "2015-11-26", "country": "CA",
                            "network": "Télétoon"}, episodes["s26e13"]["releases"])
-            self.assertIn({"language": "fr-CA", "date": "2026-10-21", "country": "CA",
-                           "network": "Noovo"}, episodes["s36e07"]["releases"])
+            self.assertIn({"language": "fr-CA", "date": "2026-11-25", "country": "CA",
+                           "network": "Noovo", "network_episode_number": 12},
+                          episodes["s36e15"]["releases"])
+            noovo_releases = [
+                release
+                for ident, record in episodes.items()
+                if ident.startswith("s36e")
+                for release in record["releases"]
+                if release.get("network") == "Noovo"
+            ]
+            self.assertTrue(noovo_releases)
+            network_numbers = [release.get("network_episode_number") for release in noovo_releases]
+            self.assertTrue(all(type(number) is int and number > 0 for number in network_numbers))
+            self.assertEqual(len(network_numbers), len(set(network_numbers)))
             self.assertEqual(episodes["s20e09"]["original_aspect_ratio"], "4:3")
             self.assertEqual(episodes["s20e10"]["original_aspect_ratio"], "16:9")
             self.assertEqual(sum("original_aspect_ratio" in record for record in episodes.values()), len(episodes))
@@ -375,18 +389,23 @@ class BuildTests(unittest.TestCase):
             record = {"id": "s01e01", "titles": {"en": "Example"}, "releases": [
                 {"language": "en", "date": "2009-03-22", "country": "US", "network": "FOX"},
                 {"language": "en", "date": "2009-03-17", "country": "GB", "network": "Sky1"},
-                {"language": "fr-CA", "country": "CA"},
+                {"language": "fr-CA", "country": "CA", "network": "Noovo",
+                 "network_episode_number": 12},
             ]}
             path.write_text(json.dumps(record), encoding="utf-8")
             parsed = module.parse_record(path, "episodes")
             self.assertEqual(parsed["original_air_date"], "2009-03-17")
             self.assertNotIn("date", parsed["releases"][2])
+            self.assertEqual(parsed["releases"][2]["network_episode_number"], 12)
             for invalid in (
                 {"language": "fr-CA", "date": None},
                 {"language": "fr_CA"},
                 {"language": "en", "date": "2009-02-30"},
                 {"language": "en", "country": "UK1"},
                 {"language": "en", "network": " "},
+                {"language": "fr-CA", "network_episode_number": 0},
+                {"language": "fr-CA", "network_episode_number": True},
+                {"language": "fr-CA", "network_episode_number": 1.5},
             ):
                 with self.subTest(invalid=invalid):
                     record["releases"] = [invalid]

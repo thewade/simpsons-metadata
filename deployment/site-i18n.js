@@ -108,6 +108,7 @@
     releaseFrance: "France",
     releaseUnitedKingdom: "Royaume-Uni",
     releaseDateUnknown: "Date non renseignée",
+    networkEpisodeNumber: "N° d’épisode indiqué par le réseau : {number}",
     premiere: "Première diffusion",
     englishTitle: "Titre anglais",
     titleLanguage: "Titre ({language})",

@@ -140,10 +140,14 @@ def parse_record(path, dataset):
         dated = []
         for number, release in enumerate(releases, 1):
             label = f"releases[{number}]"
-            if not isinstance(release, dict) or not set(release) <= {"language", "date", "country", "network"}:
+            if not isinstance(release, dict) or not set(release) <= {
+                    "language", "date", "country", "network", "network_episode_number"}:
                 raise ValidationError(f"{path}: {label} has unsupported fields")
             if not isinstance(release.get("language"), str) or not LANG_TAG.fullmatch(release["language"]):
                 raise ValidationError(f"{path}: {label}.language must be a language tag")
+            if "network_episode_number" in release and (
+                    type(release["network_episode_number"]) is not int or release["network_episode_number"] < 1):
+                raise ValidationError(f"{path}: {label}.network_episode_number must be a positive integer")
             if "date" in release:
                 value = release["date"]
                 try:
@@ -326,6 +330,11 @@ def render_episode_guide(catalog):
                 metadata.append(f'<span{country_i18n}>{h(country_name)}</span>')
             if release.get("network"):
                 metadata.append(f'<span>{h(release["network"])}</span>')
+            network_episode_number = release.get("network_episode_number")
+            if network_episode_number is not None:
+                metadata.append(f'<span data-i18n="networkEpisodeNumber" '
+                                f'data-number="{h(network_episode_number)}">'
+                                f'Network-listed episode no. {h(network_episode_number)}</span>')
             air_date = release.get("date")
             date_html = (display_date(air_date) if air_date else
                          '<span class="release-unknown" data-i18n="releaseDateUnknown">Date not recorded</span>')
