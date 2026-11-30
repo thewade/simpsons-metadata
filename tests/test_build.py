@@ -222,9 +222,12 @@ class BuildTests(unittest.TestCase):
                                 for record in ullman.values()))
             disney_shorts = json.loads((out / "shorts" / "disney-plus.json").read_text(encoding="utf-8"))
             self.assertEqual(len(disney_shorts), 16)
+            fr_ca_dubs = {"plusaversary", "welcome-to-the-club", "the-force-awakens-from-its-nap",
+                          "the-good-the-bart-and-the-loki"}
             self.assertTrue(all(record["releases"] ==
-                                [{"language": "en", "date": record["original_air_date"]}]
-                                for record in disney_shorts.values()))
+                                [{"language": "en", "date": record["original_air_date"]}] +
+                                ([{"language": "fr-CA", "network": "Disney+"}] if ident in fr_ca_dubs else [])
+                                for ident, record in disney_shorts.items()))
             self.assertEqual(disney_shorts["the-force-awakens-from-its-nap"]["original_air_date"],
                              "2021-05-04")
             self.assertEqual(disney_shorts["apocalypse-doh"]["original_air_date"], "2025-11-01")
