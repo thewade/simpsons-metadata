@@ -224,8 +224,20 @@ class BuildTests(unittest.TestCase):
             self.assertEqual(len(disney_shorts), 16)
             fr_ca_dubs = {"plusaversary", "welcome-to-the-club", "the-force-awakens-from-its-nap",
                           "the-good-the-bart-and-the-loki"}
+            disney_en = {"rogue-not-quite-one", "the-most-wonderful-time-of-the-year",
+                         "may-the-12th-be-with-you", "plusaversary", "te-deseo-lo-mejor",
+                         "the-force-awakens-from-its-nap", "the-good-the-bart-and-the-loki",
+                         "when-billie-met-lisa", "the-simpsons-meet-the-bocellis-in-feliz-navidad",
+                         "welcome-to-the-club"}
+            theatrical_en = {"the-longest-daycare", "playdate-with-destiny"}
             self.assertTrue(all(record["releases"] ==
-                                [{"language": "en", "date": record["original_air_date"]}] +
+                                [{"language": "en", "date": record["original_air_date"],
+                                  **({"network": "Disney+"} if ident in disney_en else {}),
+                                  **({"network": "Theatrical"} if ident in theatrical_en else {})}] +
+                                ([{"language": "en", "date": "2020-04-10", "network": "Disney+"}]
+                                 if ident == "playdate-with-destiny" else []) +
+                                ([{"language": "en", "date": "2020-05-29", "network": "Disney+"}]
+                                 if ident == "the-longest-daycare" else []) +
                                 ([{"language": "fr-CA", "network": "Disney+"},
                                   {"language": "fr-FR", "network": "Disney+"}] if ident in fr_ca_dubs else [])
                                 for ident, record in disney_shorts.items()))
