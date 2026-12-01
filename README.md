@@ -44,4 +44,4 @@ The landing page and guide are available in English, French (France), and French
 
 Original metadata contributions are licensed [CC BY 4.0](LICENSE-DATA.md); code is [MIT licensed](LICENSE). Credit **Simpsons Metadata contributors** and link to [this repository](https://github.com/thewade/simpsons-metadata) when using the metadata. This project is unaffiliated with the rights holders of *The Simpsons*.
 
-The JSON records in [`data/`](data/) are the source of truth. Corrections and additions are welcome through pull requests; see [CONTRIBUTING.md](CONTRIBUTING.md). Maintainer details are in [DESIGN.md](DESIGN.md), [DEPLOYMENT.md](DEPLOYMENT.md), and the [episode source notes](SOURCES.md).
+The JSON records in [`data/`](data/) are the source of truth. Corrections and additions are welcome through pull requests; see [CONTRIBUTING.md](CONTRIBUTING.md). Maintainer details are in [DESIGN.md](DESIGN.md), [DEPLOYMENT.md](DEPLOYMENT.md), the [episode source notes](SOURCES.md), and the [discrepancy log](DISCREPANCIES.md).

@@ -112,6 +112,44 @@ class BuildTests(unittest.TestCase):
             self.assertIn('id="disney-plus-shorts"', guide)
             self.assertIn('id="movie-2007-details" hidden', guide)
             self.assertIn('id="MG01-details" hidden', guide)
+            self.assertIn('<dt>TVDB</dt><dd><code>4350173</code></dd>', guide)
+            self.assertIn('href="https://thetvdb.com/series/the-simpsons/episodes/4350173"', guide)
+            self.assertIn('href="https://thetvdb.com/series/the-simpsons/episodes/355231"', guide)
+            self.assertIn('href="https://thetvdb.com/movies/the-simpsons-movie"', guide)
+            self.assertIn('TVDB Movie ↗', guide)
+            self.assertIn('href="https://thetvdb.com/series/the-simpsons/seasons/official/1"', guide)
+            self.assertIn('href="https://thetvdb.com/series/the-simpsons/seasons/official/38"', guide)
+            self.assertIn('href="https://thetvdb.com/series/the-simpsons/episodes/10854225"', guide)
+            self.assertIn('href="https://thetvdb.com/series/the-simpsons/episodes/10854224"', guide)
+            self.assertIn('TVDB ↗', guide)
+            tvdb_index = json.loads((out / "tvdb.json").read_text(encoding="utf-8"))
+            self.assertEqual(len(tvdb_index), 904)
+            self.assertEqual(tvdb_index["4350173"],
+                             {"dataset": "shorts/tracey-ullman", "id": "MG01"})
+            self.assertEqual(tvdb_index["355231"], {"dataset": "movies", "id": "movie-2007"})
+            movie = json.loads((out / "movies.json").read_text(encoding="utf-8"))["movie-2007"]
+            self.assertEqual(movie["tvdb"], "355231")
+            self.assertEqual(movie["links"]["tvdb_movie"],
+                             "https://thetvdb.com/movies/the-simpsons-movie")
+            self.assertIn({"language": "en", "date": "2007-07-27", "country": "US",
+                           "network": "Theatrical"}, movie["releases"])
+            self.assertIn({"language": "en", "date": "2007-07-21", "country": "US",
+                           "network": "Premiere"}, movie["releases"])
+            self.assertEqual(module.first_english_date(movie), "2007-07-21")
+            self.assertIn({"language": "fr-FR", "date": "2007-07-25", "country": "FR",
+                           "network": "Theatrical"}, movie["releases"])
+            self.assertEqual(tvdb_index["2727"], {"dataset": "seasons", "id": "s01"})
+            self.assertEqual(tvdb_index["10854225"], {"dataset": "episodes", "id": "s36e12"})
+            self.assertNotIn("10854224", tvdb_index)  # two local parts share one TVDB special
+            for dataset, filename in module.DATASETS.items():
+                dataset_records = json.loads((out / filename).read_text(encoding="utf-8"))
+                for record in dataset_records.values():
+                    if record.get("tvdb"):
+                        self.assertNotIn("tvdb", record.get("links", {}), (dataset, record["id"]))
+            split = json.loads((out / "episodes.json").read_text(encoding="utf-8"))["s36e10"]
+            self.assertNotIn("tvdb", split)
+            self.assertEqual(split["links"]["tvdb"],
+                             "https://thetvdb.com/series/the-simpsons/episodes/10854224")
             self.assertIn('id="the-longest-daycare-details" hidden', guide)
             self.assertIn('DVD on Amazon', guide)
             self.assertIn('https://www.disneyplus.com/play/066a121a-a89a-44a8-9f2d-56b21f0c7241', guide)
@@ -297,7 +335,7 @@ class BuildTests(unittest.TestCase):
                              "https://www.amazon.ca/dp/B005SOH7QS")
             movies = json.loads((out / "movies.json").read_text())
             self.assertEqual(set(movies), {"movie-2007", "movie-2027"})
-            self.assertEqual(movies["movie-2007"]["release_date"], "2007-07-26")
+            self.assertEqual(movies["movie-2007"]["release_date"], "2007-07-27")
             self.assertEqual(movies["movie-2007"]["production_code"], "Movie1")
             self.assertEqual(movies["movie-2007"]["titles"]["fr-FR"], "Les Simpson, le film")
             self.assertEqual(movies["movie-2007"]["titles"]["fr-CA"], "Les Simpson, le film")
@@ -437,6 +475,11 @@ class BuildTests(unittest.TestCase):
                     path.write_text(json.dumps(record))
                     with self.assertRaisesRegex(module.ValidationError, "links|link name"):
                         module.parse_record(path, "episodes")
+            record["tvdb"] = "55452"
+            record["links"] = {"tvdb": "https://thetvdb.com/series/the-simpsons/episodes/55452"}
+            path.write_text(json.dumps(record))
+            with self.assertRaisesRegex(module.ValidationError, "redundant"):
+                module.parse_record(path, "episodes")
 
     def test_rejects_affiliate_amazon_listing(self):
         with tempfile.TemporaryDirectory() as temp:

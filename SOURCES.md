@@ -25,6 +25,38 @@ or link means it was not established; a list placeholder such as “Titre
 québécois inconnu” is not an episode title. Do not infer a French article URL
 from a translated title. Check the link on the list or article page.
 
+## TVDB seasons and episodes
+
+Checked on 2026-11-30. The [TVDB season 0 listing](https://thetvdb.com/series/the-simpsons/seasons/official/0)
+provides direct episode pages for all 48 Tracey Ullman shorts, 12 cataloged
+Disney+ shorts, the 2007 film, and Disney+ episodes placed in the local season
+36 and 37 tables. TVDB's [official seasons 1–38](https://thetvdb.com/series/the-simpsons)
+provide direct pages for 801 local numbered episodes and all 38 season records.
+Verified page IDs are stored in `tvdb`; the guide generates their direct links.
+TVDB's episode numbers are not our canonical IDs, and its dates and titles were
+not copied into release data. The known differences are listed in
+[DISCREPANCIES.md](DISCREPANCIES.md).
+
+TVDB places eight local Disney+ episode records in season 0 rather than seasons
+36 and 37. `s36e10`/`s36e11` share TVDB's single [*O C'mon All Ye Faithful* page](https://thetvdb.com/series/the-simpsons/episodes/10854224),
+and `s37e16`/`s37e17` share its [*Extreme Makeover: Homer Edition* page](https://thetvdb.com/series/the-simpsons/episodes/11849270).
+Those four records retain `links.tvdb` but omit `tvdb`, since the lookup index
+requires a unique ID per local record. The four other local Disney+ episodes
+have unique season 0 IDs. Season 38 has a season link but no local episode
+records yet.
+The 2007 film keeps [TVDB season 0 episode 50](https://thetvdb.com/series/the-simpsons/episodes/355231)
+as its `tvdb` identifier and has a separate `links.tvdb_movie` destination for
+the linked [TVDB movie record](https://thetvdb.com/movies/the-simpsons-movie).
+That movie record supplies the film's US English theatrical release date of
+2007-07-27, also used as the canonical domestic `release_date`. The [French CNC
+film record](https://www.cnc.fr/professionnels/visas-et-classification/118302)
+confirms a French theatrical release on 2007-07-25. The US premiere on
+2007-07-21 in Springfield, Vermont, was supplied by the maintainer and is
+corroborated by [contemporaneous coverage](https://www.foxnews.com/story/the-simpson-movie-debuts-in-springfield-vermont).
+The 2007-07-27 French-Canadian theatrical date was supplied by the maintainer;
+it has not been independently checked. The imported unqualified film date was
+2007-07-26, with no market recorded in the legacy source.
+
 ## Simpsons Archive episode pages
 
 Checked on 2026-11-02. The [Simpsons Archive episode guides](https://www.simpsonsarchive.com/episodeguide/season1.html)
