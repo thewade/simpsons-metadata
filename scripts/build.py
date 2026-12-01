@@ -101,6 +101,8 @@ def parse_record(path, dataset):
                 valid = False
             if not valid:
                 raise ValidationError(f"{path}: links.{site} must be an HTTPS URL or null")
+        if "tvdb" in record and "tvdb" in links:
+            raise ValidationError(f"{path}: links.tvdb is redundant when tvdb is present")
     if "amazon_listings" in record:
         listings = record["amazon_listings"]
         if dataset not in ("seasons", "movies") or not isinstance(listings, list) or not listings:
@@ -280,7 +282,7 @@ def guide_title(titles, locale):
 
 
 def first_english_date(record):
-    """Use the first dated English release as an episode's guide premiere."""
+    """Return the earliest dated English-language release for guide details."""
     return min((release["date"] for release in record.get("releases", [])
                 if release["language"] == "en" and "date" in release), default=None)
 
@@ -338,7 +340,8 @@ def render_episode_guide(catalog):
             air_date = release.get("date")
             date_html = (display_date(air_date) if air_date else
                          '<span class="release-unknown" data-i18n="releaseDateUnknown">Date not recorded</span>')
-            if air_date and language == "en" and air_date == premiere:
+            if (air_date and language == "en" and air_date == premiere
+                    and release.get("network") != "Premiere"):
                 date_html += ' <span class="release-premiere" data-i18n="premiere">Premiere</span>'
             items.append(f'<li><div class="release-meta">{"".join(metadata)}</div>'
                          f'<div class="release-date">{date_html}</div></li>')
@@ -366,12 +369,20 @@ def render_episode_guide(catalog):
                 facts.append(f'<div><dt>{label}</dt><dd><code>{h(record[key])}</code></dd></div>')
         fact_html = f'<dl class="detail-facts">{"".join(facts)}</dl>' if facts else ""
         links = []
+        tvdb_link = record.get("links", {}).get("tvdb")
+        if not tvdb_link and record.get("tvdb"):
+            tvdb_link = f'https://thetvdb.com/series/the-simpsons/episodes/{quote(record["tvdb"], safe="")}'
+        if tvdb_link:
+            links.append(f'<a href="{h(tvdb_link)}" target="_blank" rel="noopener noreferrer">TVDB ↗</a>')
         for site, url in record.get("links", {}).items():
+            if site == "tvdb":
+                continue
             if url is None:
                 if site == "wikipedia":
                     links.append('<span class="no-link" data-i18n="noWikiEnglish">No standalone English Wikipedia article</span>')
             else:
-                name = {"wikipedia": "Wikipedia (English)",
+                name = {"tvdb_movie": "TVDB Movie",
+                        "wikipedia": "Wikipedia (English)",
                         "wikipedia_fr": "Wikipedia (French)"}.get(site, site.replace("_", " ").title())
                 i18n = {"wikipedia": "wikiEnglish", "wikipedia_fr": "wikiFrench"}.get(site)
                 marker = f' data-i18n="{i18n}"' if i18n else ""
@@ -419,12 +430,16 @@ def render_episode_guide(catalog):
             years = sorted({value[:4] for value in dates})
             year_label = years[0] if len(years) == 1 else f"{years[0]}–{years[-1]}" if years else ""
             season_links = []
-            for site, label, key in (("wikipedia", "English article", "englishArticle"),
+            for site, label, key in (("tvdb", "TVDB", None),
+                                     ("wikipedia", "English article", "englishArticle"),
                                      ("wikipedia_fr", "French article", "frenchArticle")):
                 url = season.get("links", {}).get(site)
+                if site == "tvdb" and not url and season.get("tvdb"):
+                    url = f'https://thetvdb.com/series/the-simpsons/seasons/official/{number}'
                 if url:
-                    season_links.append(f'<a href="{h(url)}" target="_blank" rel="noopener noreferrer" '
-                                        f'data-i18n="{key}">{label} ↗</a>')
+                    marker = f' data-i18n="{key}"' if key else ""
+                    season_links.append(f'<a href="{h(url)}" target="_blank" rel="noopener noreferrer"'
+                                        f'{marker}>{label} ↗</a>')
             season_link_html = "".join(season_links)
             heading = (f'<header class="season-heading"><div><p class="season-kicker">{h(year_label)}</p>'
                        f'<h3 id="season-{number:02}" data-i18n="seasonLabel" data-number="{number}">Season {number}</h3></div>'
