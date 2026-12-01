@@ -99,7 +99,7 @@ class BuildTests(unittest.TestCase):
             self.assertIn('href="/episodes/"', (out.parent / "index.html").read_text())
             self.assertEqual(guide.count('<tr class="episode-row"'),
                              len(json.loads((out / "episodes.json").read_text())))
-            self.assertEqual(guide.count('<tr class="episode-row media-row"'), 66)
+            self.assertEqual(guide.count('<tr class="episode-row media-row"'), 72)
             ids = re.findall(r'\bid="([^"]+)"', guide)
             controls = re.findall(r'\baria-controls="([^"]+)"', guide)
             self.assertEqual(len(ids), len(set(ids)))
@@ -107,6 +107,8 @@ class BuildTests(unittest.TestCase):
             self.assertTrue(set(controls).issubset(ids))
             self.assertIn('id="classic"', guide)
             self.assertIn('id="modern"', guide)
+            self.assertIn('id="disney-plus-episodes"', guide)
+            self.assertIn('id="sdpe01-details" hidden', guide)
             self.assertIn('id="movies"', guide)
             self.assertIn('id="tracey-ullman-shorts"', guide)
             self.assertIn('id="disney-plus-shorts"', guide)
@@ -123,7 +125,7 @@ class BuildTests(unittest.TestCase):
             self.assertIn('href="https://thetvdb.com/series/the-simpsons/episodes/10854224"', guide)
             self.assertIn('TVDB ↗', guide)
             tvdb_index = json.loads((out / "tvdb.json").read_text(encoding="utf-8"))
-            self.assertEqual(len(tvdb_index), 904)
+            self.assertEqual(len(tvdb_index), 906)
             self.assertEqual(tvdb_index["4350173"],
                              {"dataset": "shorts/tracey-ullman", "id": "MG01"})
             self.assertEqual(tvdb_index["355231"], {"dataset": "movies", "id": "movie-2007"})
@@ -139,17 +141,22 @@ class BuildTests(unittest.TestCase):
             self.assertIn({"language": "fr-FR", "date": "2007-07-25", "country": "FR",
                            "network": "Theatrical"}, movie["releases"])
             self.assertEqual(tvdb_index["2727"], {"dataset": "seasons", "id": "s01"})
-            self.assertEqual(tvdb_index["10854225"], {"dataset": "episodes", "id": "s36e12"})
-            self.assertNotIn("10854224", tvdb_index)  # two local parts share one TVDB special
+            self.assertEqual(tvdb_index["10854225"], {"dataset": "episodes", "id": "s36e10"})
+            self.assertEqual(tvdb_index["10854224"], {"dataset": "disney-plus-episodes", "id": "sdpe01"})
+            self.assertEqual(tvdb_index["11849270"], {"dataset": "disney-plus-episodes", "id": "sdpe04"})
             for dataset, filename in module.DATASETS.items():
                 dataset_records = json.loads((out / filename).read_text(encoding="utf-8"))
                 for record in dataset_records.values():
                     if record.get("tvdb"):
                         self.assertNotIn("tvdb", record.get("links", {}), (dataset, record["id"]))
-            split = json.loads((out / "episodes.json").read_text(encoding="utf-8"))["s36e10"]
-            self.assertNotIn("tvdb", split)
-            self.assertEqual(split["links"]["tvdb"],
-                             "https://thetvdb.com/series/the-simpsons/episodes/10854224")
+            disney_episodes = json.loads((out / "disney-plus-episodes.json").read_text(encoding="utf-8"))
+            self.assertEqual(set(disney_episodes), {f"sdpe{number:02}" for number in range(1, 7)})
+            self.assertEqual(disney_episodes["sdpe01"]["tvdb"], "10854224")
+            self.assertEqual(disney_episodes["sdpe01"]["production_codes"], ["35ABF21", "35ABF22"])
+            self.assertEqual(disney_episodes["sdpe01"]["overall_numbers"], [778, 779])
+            self.assertEqual(disney_episodes["sdpe04"]["production_codes"], ["36ABF20", "36ABF21"])
+            self.assertEqual(disney_episodes["sdpe04"]["overall_numbers"], [806, 807])
+            self.assertIn('href="https://thetvdb.com/series/the-simpsons/episodes/10854224"', guide)
             self.assertIn('id="the-longest-daycare-details" hidden', guide)
             self.assertIn('DVD on Amazon', guide)
             self.assertIn('https://www.disneyplus.com/play/066a121a-a89a-44a8-9f2d-56b21f0c7241', guide)
@@ -175,14 +182,23 @@ class BuildTests(unittest.TestCase):
                           episodes["s09e01"]["releases"])
             self.assertIn({"language": "fr-CA", "country": "CA", "network": "Télétoon"},
                           episodes["s13e01"]["releases"])
-            disney_exclusive = {"s36e10", "s36e11", "s36e14", "s36e18",
-                                "s37e16", "s37e17", "s37e18", "s37e19"}
             for episode in episodes.values():
                 us_releases = [item for item in episode["releases"]
                                if item["language"] == "en" and item.get("country") == "US"]
                 self.assertEqual(len(us_releases), 1, episode["id"])
-                self.assertEqual(us_releases[0]["network"],
-                                 "Disney+" if episode["id"] in disney_exclusive else "FOX")
+                self.assertEqual(us_releases[0]["network"], "FOX")
+            self.assertTrue(all(any(release.get("network") == "Disney+" and release.get("country") == "US"
+                                    for release in record["releases"]) for record in disney_episodes.values()))
+            self.assertEqual(len(episodes), 801)
+            self.assertEqual([ident for ident in episodes if ident.startswith("s36e")],
+                             [f"s36e{number:02}" for number in range(1, 19)])
+            self.assertEqual([ident for ident in episodes if ident.startswith("s37e")],
+                             [f"s37e{number:02}" for number in range(1, 16)])
+            overall_numbers = [record["overall_number"] for record in episodes.values()]
+            for record in disney_episodes.values():
+                overall_numbers.extend(record.get("overall_numbers", [record["overall_number"]]
+                                                  if "overall_number" in record else []))
+            self.assertEqual(sorted(overall_numbers), list(range(1, 810)))
             self.assertEqual(episodes["s20e14"]["releases"][:2], [
                 {"language": "en", "date": "2009-03-17", "country": "GB", "network": "Sky1"},
                 {"language": "en", "date": "2009-03-22", "country": "US", "network": "FOX"},
@@ -196,7 +212,7 @@ class BuildTests(unittest.TestCase):
                            "network": "Télétoon"}, episodes["s26e13"]["releases"])
             self.assertIn({"language": "fr-CA", "date": "2026-11-25", "country": "CA",
                            "network": "Noovo", "network_episode_number": 12},
-                          episodes["s36e15"]["releases"])
+                          episodes["s36e12"]["releases"])
             noovo_releases = [
                 release
                 for ident, record in episodes.items()
@@ -233,33 +249,33 @@ class BuildTests(unittest.TestCase):
             self.assertNotIn("s13e12", archive_links)
             self.assertNotIn("s14e01", archive_links)
             exclusive_ids = {
-                "s36e10": "ed114092-e308-46da-8a7c-04272cce1e45",
-                "s36e11": "ed114092-e308-46da-8a7c-04272cce1e45",
-                "s36e14": "c27f4ec6-3cf9-485c-9b40-9f0d0fba639d",
-                "s36e18": "7624fc2b-178e-460c-ab85-9af4ced2e510",
-                "s37e16": "1173a9d5-2521-4f37-b6a1-cddbd20fb393",
-                "s37e17": "1173a9d5-2521-4f37-b6a1-cddbd20fb393",
-                "s37e18": "bc7b17f1-bf0b-46f8-8654-d67354c6c268",
-                "s37e19": "5acb669f-c090-4b00-8dfd-36710909ee1d",
+                "sdpe01": "ed114092-e308-46da-8a7c-04272cce1e45",
+                "sdpe02": "c27f4ec6-3cf9-485c-9b40-9f0d0fba639d",
+                "sdpe03": "7624fc2b-178e-460c-ab85-9af4ced2e510",
+                "sdpe04": "1173a9d5-2521-4f37-b6a1-cddbd20fb393",
+                "sdpe05": "bc7b17f1-bf0b-46f8-8654-d67354c6c268",
+                "sdpe06": "5acb669f-c090-4b00-8dfd-36710909ee1d",
             }
             for episode_id, content_id in exclusive_ids.items():
-                self.assertEqual(episodes[episode_id]["streaming"]["disney_plus"]["content_id"], content_id)
-            self.assertEqual(episodes["s36e10"]["titles"]["fr-CA"], "Un Noël sous hypnose")
-            self.assertEqual(episodes["s37e16"]["titles"]["fr-CA"],
+                self.assertEqual(disney_episodes[episode_id]["streaming"]["disney_plus"]["content_id"], content_id)
+            self.assertEqual(disney_episodes["sdpe01"]["titles"]["fr-CA"], "Un Noël sous hypnose")
+            self.assertEqual(disney_episodes["sdpe04"]["titles"]["fr-CA"],
                              "Les Simpson : Extreme Makeover : Homer Edition")
-            self.assertEqual(episodes["s37e19"]["overall_number"], 809)
+            self.assertEqual(disney_episodes["sdpe06"]["overall_number"], 809)
             self.assertIn("https://www.disneyplus.com/play/1173a9d5-2521-4f37-b6a1-cddbd20fb393", guide)
             self.assertEqual(episodes["s36e01"]["titles"]["fr-CA"], "La fête de Bart")
             api_spec = json.loads((out.parent / "openapi.json").read_text())
             self.assertEqual(api_spec["openapi"], "3.0.3")
             self.assertIn("/v1/episodes.json", api_spec["paths"])
+            self.assertIn("/v1/disney-plus-episodes.json", api_spec["paths"])
             self.assertIn("/v1/shorts/disney-plus.json", api_spec["paths"])
             self.assertIn("/v1/movies.json", api_spec["paths"])
             production = json.loads((out / "production.json").read_text())
             self.assertEqual(production["7G08"], {"dataset": "episodes", "id": "s01e01"})
             self.assertEqual(production["MG01"], {"dataset": "shorts/tracey-ullman", "id": "MG01"})
             self.assertEqual(production["MG48"], {"dataset": "shorts/tracey-ullman", "id": "MG48"})
-            self.assertEqual(production["36ABF21"], {"dataset": "episodes", "id": "s37e17"})
+            self.assertEqual(production["35ABF22"], {"dataset": "disney-plus-episodes", "id": "sdpe01"})
+            self.assertEqual(production["36ABF21"], {"dataset": "disney-plus-episodes", "id": "sdpe04"})
             self.assertEqual(production["RABF13"], {"dataset": "episodes", "id": "s24e19"})
             self.assertEqual(production["RABF12"], {"dataset": "episodes", "id": "s24e20"})
             self.assertEqual(production["Movie1"], {"dataset": "movies", "id": "movie-2007"})

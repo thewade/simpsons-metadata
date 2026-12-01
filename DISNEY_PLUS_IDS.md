@@ -16,7 +16,8 @@ IDs because none were supplied for them.
 ## Exclusive episodes added November 1, 2026
 
 Six French Canadian Disney+ play links supplied by the repository owner were
-matched by title to eight full-length exclusive episode records. The display
+matched by title to eight production-coded parts, now represented by six
+full-length exclusive episode records. The display
 titles from those `/fr-ca/play/<content_id>` pages are stored as `fr-CA`;
 the misencoded Noël in the supplied table was corrected. The six content IDs
 are stored under `streaming.disney_plus.content_id`; the API's episode guide
@@ -25,12 +26,13 @@ stored separately.
 
 `O C'mon All Ye Faithful` and `Extreme Makeover: Homer Edition` each span two
 production-coded parts, and Disney+ supplied one play URL for each whole
-special. Both part records therefore share that special's content ID. The
+release. Each has one `sdpe` record with both production codes and overall
+numbers preserved. The
 [English episode list](https://en.wikipedia.org/wiki/List_of_The_Simpsons_episodes_%28season_21%E2%80%93present%29)
 supplies the dates, production codes, and overall numbers; the
 [French episode list](https://fr.wikipedia.org/wiki/Liste_des_%C3%A9pisodes_des_Simpson)
-supplies the season positions and available France titles. These are episodes,
-not the separate Disney+ short films, so they live in `data/episodes/`.
+supplies available France titles. These are full-length episodes, distinct from
+the Disney+ short films, and live in `data/disney-plus-episodes/`.
 
 ## Earlier content ID import
 
@@ -62,10 +64,9 @@ were checked against the [French Wikipedia episode list](https://fr.wikipedia.or
 - One external season 28 entry covers both `s28e12` and `s28e13`; one season 33
   entry covers `s33e06` and `s33e07`. Each pair shares its source content ID.
   Subsequent season 33 entries were matched to `s33e08`–`s33e22` by title.
-- The external season 36 list omits four episodes included in the workspace's
-  aired-order list. Its entries numbered 10–18 were matched by title to
-  `s36e12`, `s36e13`, `s36e15`–`s36e17`, and `s36e19`–`s36e22`.
-  `s36e10`, `s36e11`, `s36e14`, and `s36e18` received no ID or new record.
+- The external season 36 list omitted the four Disney+ exclusive parts that
+  were previously interleaved with season episodes. Its entries numbered 10–18
+  now align with `s36e10`–`s36e18`; the exclusives are `sdpe01`–`sdpe03`.
 - `s03e01` has the source value `not-ported-over`, so it received no ID.
   Nineteen other season 99 entries were omitted because this API requires
   verified production-code IDs for non-episode records.

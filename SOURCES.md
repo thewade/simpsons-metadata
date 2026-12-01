@@ -29,21 +29,20 @@ from a translated title. Check the link on the list or article page.
 
 Checked on 2026-11-30. The [TVDB season 0 listing](https://thetvdb.com/series/the-simpsons/seasons/official/0)
 provides direct episode pages for all 48 Tracey Ullman shorts, 12 cataloged
-Disney+ shorts, the 2007 film, and Disney+ episodes placed in the local season
-36 and 37 tables. TVDB's [official seasons 1–38](https://thetvdb.com/series/the-simpsons)
+Disney+ shorts, the 2007 film, and six Disney+ exclusive episodes kept outside
+the numbered seasons. TVDB's [official seasons 1–38](https://thetvdb.com/series/the-simpsons)
 provide direct pages for 801 local numbered episodes and all 38 season records.
 Verified page IDs are stored in `tvdb`; the guide generates their direct links.
 TVDB's episode numbers are not our canonical IDs, and its dates and titles were
 not copied into release data. The known differences are listed in
 [DISCREPANCIES.md](DISCREPANCIES.md).
 
-TVDB places eight local Disney+ episode records in season 0 rather than seasons
-36 and 37. `s36e10`/`s36e11` share TVDB's single [*O C'mon All Ye Faithful* page](https://thetvdb.com/series/the-simpsons/episodes/10854224),
-and `s37e16`/`s37e17` share its [*Extreme Makeover: Homer Edition* page](https://thetvdb.com/series/the-simpsons/episodes/11849270).
-Those four records retain `links.tvdb` but omit `tvdb`, since the lookup index
-requires a unique ID per local record. The four other local Disney+ episodes
-have unique season 0 IDs. Season 38 has a season link but no local episode
-records yet.
+TVDB places the six Disney+ exclusive records `sdpe01`–`sdpe06` in season 0.
+The two production-coded parts of [*O C'mon All Ye Faithful*](https://thetvdb.com/series/the-simpsons/episodes/10854224)
+and [*Extreme Makeover: Homer Edition*](https://thetvdb.com/series/the-simpsons/episodes/11849270)
+are each represented by one local record, matching the single TVDB and Disney+
+entries. Both production codes and overall numbers remain in plural fields.
+Season 38 has a season link but no local episode records yet.
 The 2007 film keeps [TVDB season 0 episode 50](https://thetvdb.com/series/the-simpsons/episodes/355231)
 as its `tvdb` identifier and has a separate `links.tvdb_movie` destination for
 the linked [TVDB movie record](https://thetvdb.com/movies/the-simpsons-movie).
@@ -134,7 +133,8 @@ If identity is uncertain, or a regional date precedes the recorded original
 release, it leaves that date for manual review in the report. A France entry
 with separate Disney+ and W9 dates keeps both releases and their networks.
 
-On 2026-11-02, the report covered 803 distinct articles for 809 episodes. It
+On 2026-11-02, before the Disney+ episodes were separated from the season
+dataset, the report covered 803 distinct articles for 809 episode records. It
 merged dates into 802 records, including 810 France and 346 Québec release
 entries, and identified the US country for 786 existing English releases. Seven
 records had unresolved article identity/date disagreements. Two France dates
@@ -165,7 +165,7 @@ shows that platform. No Québec date was inferred from a French-language title.
 | [s31e20](https://www.simpsonspark.com/episodes/prtres-en-guerre-deuxime-partie) | France Disney+ 2020-10-02; Québec 2021-03-11 |
 | [s33e07](https://www.simpsonspark.com/episodes/a-serious-flanders%C2%A0-parts-2) | France Disney+ 2022-10-05; Québec 2022-11-17 |
 | [s36e06](https://www.simpsonspark.com/episodes/courts-mtrages-au-fminin) | France Disney+ 2025-01-24 |
-| [s36e11](https://www.simpsonspark.com/episodes/un-nol-sous-hypnose-partie-2) | France Disney+ 2024-12-17 |
+| [sdpe01, part 2](https://www.simpsonspark.com/episodes/un-nol-sous-hypnose-partie-2) | France Disney+ 2024-12-17 |
 
 The French Wikipedia infoboxes for the multi-part episodes sometimes describe
 only the first part. Simpsons Park has separate pages for both parts, allowing
@@ -201,7 +201,7 @@ in case the French Wikipedia articles are corrected.
 | `s24e01` | `PABF21` | `PABF22` |
 | `s29e19` | `XABF12` | `XABF09` |
 | `s35e10` | `35ABF01` | `35ABF05` |
-| `s36e10` | `35ABF21` | `36ABF21` |
+| `sdpe01` (former `s36e10` part) | `35ABF21` | `36ABF21` |
 | `s37e07` | `36ABF18` | missing |
 
 ### English US air date audit
@@ -274,20 +274,20 @@ episode-level premiere evidence is found.
 
 ### US premiere networks
 
-The maintainer confirmed that numbered episodes premiered on FOX in the US,
-except the Disney+ exclusive episodes. The [FOX series page](https://www.fox.com/the-simpsons/)
+The maintainer confirmed that numbered episodes premiered on FOX in the US.
+The [FOX series page](https://www.fox.com/the-simpsons/)
 identifies the broadcaster, while the [Disney+ exclusive episode
 list](https://simpsonswiki.com/wiki/Disney%2B_exclusive_episodes) identifies the
-eight exclusive numbered records by production code: `35ABF19`–`35ABF22` and
-`36ABF19`–`36ABF22`. These are `s36e10`, `s36e11`, `s36e14`, `s36e18`, and
-`s37e16`–`s37e19`. Their `en` US release entries have `network: "Disney+"`;
-the other 801 numbered episodes' US entries have `network: "FOX"`. The 22
+six exclusive records by eight production codes: `35ABF19`–`35ABF22` and
+`36ABF19`–`36ABF22`. These are `sdpe01`–`sdpe06`, including two two-part
+releases. Their `en` US release entries have `network: "Disney+"`;
+the 801 numbered episodes' US entries have `network: "FOX"`. The 22
 English entries whose country was still omitted were identified as US
 premieres from this episode classification. The separate GB/Sky1 release in
 `s20e14` remains alongside its later US/FOX release.
 The [Wikisimpsons broadcast-order list](https://simpsonswiki.com/wiki/List_of_episodes)
-was cross-checked on 2026-11-02: its Disney+ sections correspond to those same
-eight records. It also lists four later season 38 broadcasts that are not yet
+was cross-checked on 2026-11-02: its Disney+ sections correspond to the same
+eight production-coded parts. It also lists four later season 38 broadcasts that are not yet
 in this dataset; none is marked as a Disney+ premiere.
 
 The [season 32 episode list](https://fr.wikipedia.org/wiki/Saison_32_des_Simpson)
@@ -336,7 +336,7 @@ Their dated release entries record their first public release, including theatri
 premieres for the two Maggie shorts. The Disney+ list does not provide production
 codes for its nine films, and no verified codes were found for the other seven
 shorts. All 16 use stable lowercase title slugs; `production_code` is omitted.
-Full-length Disney+ exclusive episodes remain in `data/episodes/`.
+Full-length Disney+ exclusive episodes are in `data/disney-plus-episodes/`.
 
 [The Simpsons Yule Log](https://simpsonswiki.com/wiki/The_Simpsons_Yule_Log)
 is an hour-long Disney+ special, so it is in `data/specials/`, keyed by a title

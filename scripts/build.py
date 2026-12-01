@@ -16,6 +16,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 DATASETS = {
     "episodes": "episodes.json",
+    "disney-plus-episodes": "disney-plus-episodes.json",
     "seasons": "seasons.json",
     "movies": "movies.json",
     "shorts/tracey-ullman": "shorts/tracey-ullman.json",
@@ -27,6 +28,7 @@ SCHEMES = ("production", "tvdb", "tmdb", "imdb")
 # Pragmatic subset of BCP 47: common language, script, region and variant tags.
 LANG_TAG = re.compile(r"^[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-(?:[A-Z]{2}|[0-9]{3}))?(?:-[a-zA-Z0-9]{4,8})*$")
 EPISODE_ID = re.compile(r"^s[0-9]{2,}e[0-9]{2,}$")
+DISNEY_EPISODE_ID = re.compile(r"^sdpe[0-9]{2,}$")
 OTHER_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 TITLE_SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 
@@ -57,6 +59,9 @@ def parse_record(path, dataset):
     if dataset == "episodes":
         if not EPISODE_ID.fullmatch(ident) or ident.startswith("s00") or re.search(r"e0+$", ident):
             raise ValidationError(f"{path}: expected aired ID such as s01e01")
+    elif dataset == "disney-plus-episodes":
+        if not DISNEY_EPISODE_ID.fullmatch(ident) or int(ident[4:]) == 0:
+            raise ValidationError(f"{path}: expected Disney+ episode ID such as sdpe01")
     elif not OTHER_ID.fullmatch(ident):
         raise ValidationError(f"{path}: invalid ID")
     if dataset == "seasons" and not re.fullmatch(r"s[0-9]{2,}", ident):
@@ -65,13 +70,16 @@ def parse_record(path, dataset):
         raise ValidationError(f"{path}: movie id must be movie-YYYY")
     if dataset in ("shorts/disney-plus", "specials") and not TITLE_SLUG.fullmatch(ident):
         raise ValidationError(f"{path}: {dataset} id must be a lowercase title slug")
-    if dataset not in ("episodes", "seasons", "movies", "shorts/disney-plus", "specials") and record.get("production_code") != ident:
+    if dataset not in ("episodes", "disney-plus-episodes", "seasons", "movies", "shorts/disney-plus", "specials") and record.get("production_code") != ident:
         raise ValidationError(f"{path}: non-episode id must equal production_code")
     if "original_aspect_ratio" in record:
-        if dataset != "episodes":
+        if dataset not in ("episodes", "disney-plus-episodes"):
             raise ValidationError(f"{path}: original_aspect_ratio is only for episodes")
-        season, episode = map(int, re.fullmatch(r"s(\d+)e(\d+)", ident).groups())
-        expected = "4:3" if (season, episode) <= (20, 9) else "16:9"
+        if dataset == "episodes":
+            season, episode = map(int, re.fullmatch(r"s(\d+)e(\d+)", ident).groups())
+            expected = "4:3" if (season, episode) <= (20, 9) else "16:9"
+        else:
+            expected = "16:9"
         if record["original_aspect_ratio"] != expected:
             raise ValidationError(f"{path}: invalid original_aspect_ratio")
     titles = record.get("titles")
@@ -83,6 +91,18 @@ def parse_record(path, dataset):
     for field in ("production_code", "tvdb", "tmdb", "imdb"):
         if field in record and (not isinstance(record[field], str) or not record[field].strip()):
             raise ValidationError(f"{path}: {field} must be a nonempty string when present")
+    for singular, plural in (("production_code", "production_codes"),
+                             ("overall_number", "overall_numbers")):
+        if plural in record:
+            values = record[plural]
+            if dataset != "disney-plus-episodes" or singular in record or not isinstance(values, list) or len(values) < 2:
+                raise ValidationError(f"{path}: invalid {plural}")
+            if singular == "production_code" and not all(isinstance(value, str) and value.strip() for value in values):
+                raise ValidationError(f"{path}: invalid {plural}")
+            if singular == "overall_number" and not all(type(value) is int and value > 0 for value in values):
+                raise ValidationError(f"{path}: invalid {plural}")
+            if len(values) != len(set(values)):
+                raise ValidationError(f"{path}: duplicate {plural}")
     if "links" in record:
         links = record["links"]
         if not isinstance(links, dict) or not links:
@@ -121,7 +141,7 @@ def parse_record(path, dataset):
                 raise ValidationError(f"{path}: Amazon URL must be the clean HTTPS ASIN link")
     if dataset == "movies" and "original_air_date" in record:
         raise ValidationError(f"{path}: movies use release_date or planned_release_date")
-    if dataset in ("episodes", "shorts/tracey-ullman", "shorts/disney-plus") and "original_air_date" in record:
+    if dataset in ("episodes", "disney-plus-episodes", "shorts/tracey-ullman", "shorts/disney-plus") and "original_air_date" in record:
         raise ValidationError(f"{path}: original_air_date is derived from releases; omit it from source")
     if dataset == "movies" and "release_date" in record and "planned_release_date" in record:
         raise ValidationError(f"{path}: a movie cannot have both release dates")
@@ -169,7 +189,7 @@ def parse_record(path, dataset):
             if signature in seen:
                 raise ValidationError(f"{path}: duplicate release {number}")
             seen.add(signature)
-        if dataset in ("episodes", "shorts/tracey-ullman", "shorts/disney-plus") and dated:
+        if dataset in ("episodes", "disney-plus-episodes", "shorts/tracey-ullman", "shorts/disney-plus") and dated:
             record["original_air_date"] = min(dated)
     streaming = record.get("streaming", {})
     if not isinstance(streaming, dict):
@@ -217,12 +237,13 @@ def collect(source):
             target = {"dataset": dataset, "id": ident}
             for scheme in SCHEMES:
                 field = "production_code" if scheme == "production" else scheme
-                if field not in record:
-                    continue
-                value = record[field]
-                if value in index[scheme] and index[scheme][value] != target:
-                    raise ValidationError(f"Duplicate {field} {value!r}: {index[scheme][value]} and {target}")
-                index[scheme][value] = target
+                values = record.get("production_codes", []) if scheme == "production" else []
+                if field in record:
+                    values = [record[field]]
+                for value in values:
+                    if value in index[scheme] and index[scheme][value] != target:
+                        raise ValidationError(f"Duplicate {field} {value!r}: {index[scheme][value]} and {target}")
+                    index[scheme][value] = target
     return catalog, index
 
 
@@ -234,6 +255,7 @@ def openapi_document():
     """Minimal OpenAPI contract for the published, read-only static JSON datasets."""
     descriptions = {
         "episodes": "Regular television episodes, keyed by sXXeYY.",
+        "disney-plus-episodes": "Disney+ exclusive full-length episodes, keyed by sdpeXX.",
         "seasons": "Season catalogue entries, including legacy Amazon listings.",
         "movies": "Feature films, including announced releases.",
         "shorts/tracey-ullman": "Tracey Ullman shorts, keyed by production code.",
@@ -364,6 +386,9 @@ def render_episode_guide(catalog):
         if "original_aspect_ratio" in record:
             facts.append(f'<div><dt data-i18n="aspectRatio">Original aspect ratio</dt>'
                          f'<dd>{h(record["original_aspect_ratio"])}</dd></div>')
+        if "overall_numbers" in record:
+            facts.append(f'<div><dt data-i18n="overall">Overall</dt>'
+                         f'<dd>{h(", ".join(map(str, record["overall_numbers"])))}</dd></div>')
         for key, label in (("tvdb", "TVDB"), ("tmdb", "TMDB"), ("imdb", "IMDb")):
             if key in record:
                 facts.append(f'<div><dt>{label}</dt><dd><code>{h(record[key])}</code></dd></div>')
@@ -480,6 +505,8 @@ def render_episode_guide(catalog):
                       f'<h2 data-i18n="{label_key}">{label}</h2></div>{"".join(sections)}</section>')
 
     media_groups = (
+        ("disney-plus-episodes", "disney-plus-episodes", "Disney+ episodes", "Episode", "Original air date", True,
+         "Full-length episodes released exclusively on Disney+, outside the numbered season order."),
         ("movies", "movies", "Movies", "Film", "Release date", True,
          "Feature films, including announced releases."),
         ("shorts/tracey-ullman", "tracey-ullman-shorts", "Tracey Ullman shorts", "Short", "Original air date", True,
@@ -500,8 +527,9 @@ def render_episode_guide(catalog):
             date_html = display_date(released or planned) if released or planned else "—"
             if planned:
                 date_html += ' <span class="date-note" data-i18n="planned">(planned)</span>'
-            code_html = (f'<td><code>{h(record["production_code"])}</code></td>'
-                         if "production_code" in record else '<td>—</td>') if show_code else ""
+            codes = record.get("production_codes", [record["production_code"]] if "production_code" in record else [])
+            codes_html = ", ".join(f"<code>{h(code)}</code>" for code in codes)
+            code_html = f'<td>{codes_html or "—"}</td>' if show_code else ""
             details_id = f"{ident}-details"
             rows.append(f'<tr class="episode-row media-row" id="{h(ident)}">'
                         f'<th scope="row"><button type="button" class="episode-toggle" aria-expanded="false" '
@@ -511,14 +539,15 @@ def render_episode_guide(catalog):
         code_heading = '<th scope="col" data-i18n="productionCode">Production code</th>' if show_code else ""
         date_key = {"Release date": "releaseDate", "Original air date": "originalAirDate",
                     "First release": "firstRelease"}[date_heading]
-        kind_key = "film" if kind == "Film" else "short"
+        kind_key = {"Episode": "episode", "Film": "film", "Short": "short"}[kind]
         table = (f'<div class="table-scroll"><table class="media-table"><thead><tr>'
                  f'<th scope="col" data-i18n="{kind_key}">{kind}</th>'
                  f'<th scope="col" data-i18n="{date_key}">{date_heading}</th>{code_heading}'
                  f'<th scope="col"><span class="sr-only" data-i18n="details">Details</span></th></tr></thead>'
                  f'<tbody>{"".join(rows)}</tbody></table></div>') if rows else '<p class="empty" data-i18n="noRecords">No records yet.</p>'
         api_path = DATASETS[dataset]
-        heading_key, intro_key = {"movies": ("movies", "moviesIntro"),
+        heading_key, intro_key = {"disney-plus-episodes": ("disneyEpisodes", "disneyEpisodesIntro"),
+                                  "movies": ("movies", "moviesIntro"),
                                   "shorts/tracey-ullman": ("traceyShorts", "traceyIntro"),
                                   "shorts/disney-plus": ("disneyShorts", "disneyIntro")}[dataset]
         groups.append(f'<section class="group media-group" id="{anchor}"><div class="group-heading">'
@@ -529,6 +558,7 @@ def render_episode_guide(catalog):
                       f'<a href="/v1/{api_path}" data-i18n="downloadJson">Download JSON ↗</a></p></div>{table}</section>')
     replacements = {
         "{{EPISODE_COUNT}}": str(len(catalog["episodes"])),
+        "{{DISNEY_EPISODE_COUNT}}": str(len(catalog.get("disney-plus-episodes", {}))),
         "{{SEASON_COUNT}}": str(len(numbers)),
         "{{MOVIE_COUNT}}": str(len(catalog.get("movies", {}))),
         "{{SHORT_COUNT}}": str(sum(len(catalog.get(dataset, {})) for dataset in

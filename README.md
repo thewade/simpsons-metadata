@@ -21,6 +21,7 @@ The API is static and read-only. It does not offer server-side search, filtering
 | Endpoint | Contents |
 | --- | --- |
 | [`/v1/episodes.json`](https://api.simpsonseh.com/v1/episodes.json) | Regular episodes, keyed by aired-order IDs such as `s01e01` |
+| [`/v1/disney-plus-episodes.json`](https://api.simpsonseh.com/v1/disney-plus-episodes.json) | Full-length Disney+ exclusive episodes, keyed by `sdpe01`–`sdpe06` |
 | [`/v1/seasons.json`](https://api.simpsonseh.com/v1/seasons.json) | Television seasons, keyed by IDs such as `s01` |
 | [`/v1/movies.json`](https://api.simpsonseh.com/v1/movies.json) | Released and announced films, keyed by IDs such as `movie-2007` |
 | [`/v1/shorts/tracey-ullman.json`](https://api.simpsonseh.com/v1/shorts/tracey-ullman.json) | Tracey Ullman shorts, keyed by `MG01`–`MG48` production codes |
@@ -32,7 +33,9 @@ Some categories are currently empty and return `{}`. A record may have a `links`
 
 Episodes and shorts also expose a `releases` array. Each entry identifies a known language and market, and may include its premiere date and network when verified. An undated entry can record a confirmed dub whose premiere date is unknown. The existing `original_air_date` field remains available as the earliest dated release for compatibility.
 
-The [episode guide](https://api.simpsonseh.com/episodes/) groups numbered episodes into season tables and also lists movies, Tracey Ullman shorts, and Disney+ shorts. An episode's premiere date is its first dated English release, including an earlier broadcast outside the US. Select a row to see every recorded release's language, market, date, and network, along with regional titles, references, archived source fields, and a Disney+ link when a content ID is stored. Undated releases show that a version is known but its date has not been recorded. Playback links are built from imported IDs and are not a guarantee of current or regional availability.
+The [episode guide](https://api.simpsonseh.com/episodes/) groups numbered episodes into season tables and lists full-length Disney+ exclusives separately, alongside movies and shorts. An episode's premiere date is its first dated English release, including an earlier broadcast outside the US. Select a row to see every recorded release's language, market, date, and network, along with regional titles, references, archived source fields, and a Disney+ link when a content ID is stored. Undated releases show that a version is known but its date has not been recorded. Playback links are built from imported IDs and are not a guarantee of current or regional availability.
+
+The Disney+ episode split changed season 36 IDs from `s36e10` onward; some old IDs now identify different FOX episodes. See the [ID migration notes](DISCREPANCIES.md#numbering-of-disney-episodes-resolved-2026-11-30) and rematch stored references by production code or TVDB ID.
 
 The landing page and guide are available in English, French (France), and French (Québec). They start with your browser's preferred language; use the language menu to change it. The choice is saved in the browser and can be shared with `?lang=en`, `?lang=fr-FR`, or `?lang=fr-CA`. A Québec guide title falls back to the France title, then a generic French title, then English when needed. The JSON API retains its original language tags.
 

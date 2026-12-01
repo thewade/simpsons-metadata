@@ -83,22 +83,35 @@ as lower priority than the wording differences.
 
 Checked on 2026-11-30 against TVDB's [official season pages](https://thetvdb.com/series/the-simpsons), including [season 36](https://thetvdb.com/series/the-simpsons/seasons/official/36), [season 37](https://thetvdb.com/series/the-simpsons/seasons/official/37), and [season 38](https://thetvdb.com/series/the-simpsons/seasons/official/38).
 
-### Numbering of Disney+ episodes
+### Numbering of Disney+ episodes (resolved 2026-11-30)
 
-The local [season 36](data/seasons/s36.json) and [season 37](data/seasons/s37.json) tables include eight Disney+ episodes that TVDB files under season 0:
+The former season 36 and 37 tables interleaved eight Disney+ exclusive parts
+with FOX broadcasts. The [English episode list](https://en.wikipedia.org/wiki/List_of_The_Simpsons_episodes_%28season_21%E2%80%93present%29#Season_36_(2024%E2%80%932025))
+marks the exclusives with no season number, and TVDB files them under season 0.
+They now have six complete `sdpe` records, separate from the season tables:
 
-| Local record | TVDB entry |
-| --- | --- |
-| `s36e10`, `s36e11` | [S00E74, O C'mon All Ye Faithful](https://thetvdb.com/series/the-simpsons/episodes/10854224) |
-| `s36e14` | [S00E75, The Past and the Furious](https://thetvdb.com/series/the-simpsons/episodes/10958891) |
-| `s36e18` | [S00E77, Yellow Planet](https://thetvdb.com/series/the-simpsons/episodes/11099513) |
-| `s37e16`, `s37e17` | [S00E78, Extreme Makeover: Homer Edition](https://thetvdb.com/series/the-simpsons/episodes/11849270) |
-| `s37e18` | [S00E79, Simpsley](https://thetvdb.com/series/the-simpsons/episodes/11853415) |
-| `s37e19` | [S00E80, Yellow Mirror](https://thetvdb.com/series/the-simpsons/episodes/11853417) |
+| New record | Former local parts | TVDB entry |
+| --- | --- | --- |
+| [`sdpe01`](data/disney-plus-episodes/sdpe01.json) | `s36e10`, `s36e11` | [S00E74, O C'mon All Ye Faithful](https://thetvdb.com/series/the-simpsons/episodes/10854224) |
+| [`sdpe02`](data/disney-plus-episodes/sdpe02.json) | `s36e14` | [S00E75, The Past and the Furious](https://thetvdb.com/series/the-simpsons/episodes/10958891) |
+| [`sdpe03`](data/disney-plus-episodes/sdpe03.json) | `s36e18` | [S00E77, Yellow Planet](https://thetvdb.com/series/the-simpsons/episodes/11099513) |
+| [`sdpe04`](data/disney-plus-episodes/sdpe04.json) | `s37e16`, `s37e17` | [S00E78, Extreme Makeover: Homer Edition](https://thetvdb.com/series/the-simpsons/episodes/11849270) |
+| [`sdpe05`](data/disney-plus-episodes/sdpe05.json) | `s37e18` | [S00E79, Simpsley](https://thetvdb.com/series/the-simpsons/episodes/11853415) |
+| [`sdpe06`](data/disney-plus-episodes/sdpe06.json) | `s37e19` | [S00E80, Yellow Mirror](https://thetvdb.com/series/the-simpsons/episodes/11853417) |
 
-Local `s36e12` is TVDB S36E10; subsequent season 36 numbers continue to differ. The four local records in two shared TVDB specials have a link but no `tvdb` lookup ID because the index requires unique IDs.
+Season 36's later FOX records were renumbered contiguously from `s36e10` to
+`s36e18`; season 37 now ends at `s37e15`. The two complete releases retain
+both production codes and both overall numbers in plural fields. Each complete
+record now has its unique TVDB ID.
 
-**Next step:** Keep the local aired-order IDs stable. If a consumer needs TVDB's season and episode positions, decide how to expose them explicitly without treating them as local IDs. Verify the split of the two longer specials against their original releases.
+The regular season 36 ID changes are: `s36e12` → `s36e10`, `s36e13` →
+`s36e11`, `s36e15` → `s36e12`, `s36e16` → `s36e13`, `s36e17` →
+`s36e14`, and `s36e19`–`s36e22` → `s36e15`–`s36e18`. The old
+`s36e10` and `s36e11` IDs now denote different FOX episodes, so consumers
+should rematch stored references by production code or TVDB ID.
+
+**Next step:** Verify whether the two longer releases are credited as one title
+or two parts in Disney+'s current presentation. Preserve the part codes either way.
 
 ### Season 38 coverage
 
