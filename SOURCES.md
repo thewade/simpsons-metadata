@@ -42,6 +42,10 @@ The two production-coded parts of [*O C'mon All Ye Faithful*](https://thetvdb.co
 and [*Extreme Makeover: Homer Edition*](https://thetvdb.com/series/the-simpsons/episodes/11849270)
 are each represented by one local record, matching the single TVDB and Disney+
 entries. Both production codes and overall numbers remain in plural fields.
+
+The maintainer requested French (France) releases for the Disney+ exclusives.
+For `sdpe04`–`sdpe06`, the France Disney+ dates are assumed to match the English
+US dates, not independently verified; existing French release dates are retained.
 Season 38 has a season link but no local episode records yet.
 The 2007 film keeps [TVDB season 0 episode 50](https://thetvdb.com/series/the-simpsons/episodes/355231)
 as its `tvdb` identifier and has a separate `links.tvdb_movie` destination for

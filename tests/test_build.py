@@ -258,8 +258,11 @@ class BuildTests(unittest.TestCase):
             }
             for episode_id, content_id in exclusive_ids.items():
                 self.assertEqual(disney_episodes[episode_id]["streaming"]["disney_plus"]["content_id"], content_id)
-            self.assertEqual(disney_episodes["sdpe01"]["titles"]["fr-CA"], "Un Noël sous hypnose")
-            self.assertEqual(disney_episodes["sdpe04"]["titles"]["fr-CA"],
+                self.assertIn("fr-FR", disney_episodes[episode_id]["titles"])
+                self.assertTrue(any(release["language"] == "fr-FR"
+                                    for release in disney_episodes[episode_id]["releases"]))
+            self.assertEqual(disney_episodes["sdpe01"]["titles"]["fr-FR"], "Un Noël sous hypnose")
+            self.assertEqual(disney_episodes["sdpe04"]["titles"]["fr-FR"],
                              "Les Simpson : Extreme Makeover : Homer Edition")
             self.assertEqual(disney_episodes["sdpe06"]["overall_number"], 809)
             self.assertIn("https://www.disneyplus.com/play/1173a9d5-2521-4f37-b6a1-cddbd20fb393", guide)
