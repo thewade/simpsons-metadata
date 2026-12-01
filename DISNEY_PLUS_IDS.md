@@ -27,8 +27,10 @@ stored separately.
 `O C'mon All Ye Faithful` and `Extreme Makeover: Homer Edition` each span two
 production-coded parts, and Disney+ supplied one play URL for each whole
 release. Each has one `sdpe` record with both production codes and overall
-numbers preserved. The
-[English episode list](https://en.wikipedia.org/wiki/List_of_The_Simpsons_episodes_%28season_21%E2%80%93present%29)
+numbers preserved. A maintainer-supplied screenshot of Disney+'s “Exclusives”
+listing on 2026-11-30 confirms that each appears as one titled tile described
+as a double-episode, with displayed runtimes of 45 and 48 minutes,
+respectively. The [English episode list](https://en.wikipedia.org/wiki/List_of_The_Simpsons_episodes_%28season_21%E2%80%93present%29)
 supplies the dates, production codes, and overall numbers; the
 [French episode list](https://fr.wikipedia.org/wiki/Liste_des_%C3%A9pisodes_des_Simpson)
 supplies available France titles. These are full-length episodes, distinct from

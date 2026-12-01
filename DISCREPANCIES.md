@@ -110,8 +110,14 @@ The regular season 36 ID changes are: `s36e12` → `s36e10`, `s36e13` →
 `s36e10` and `s36e11` IDs now denote different FOX episodes, so consumers
 should rematch stored references by production code or TVDB ID.
 
-**Next step:** Verify whether the two longer releases are credited as one title
-or two parts in Disney+'s current presentation. Preserve the part codes either way.
+**Disney+ presentation decision (2026-11-30):** A screenshot of the Disney+
+“Exclusives” listing supplied by the maintainer shows one tile for
+[*O C'mon All Ye Faithful*](https://www.disneyplus.com/play/ed114092-e308-46da-8a7c-04272cce1e45)
+and one for [*Extreme Makeover: Homer Edition*](https://www.disneyplus.com/play/1173a9d5-2521-4f37-b6a1-cddbd20fb393).
+Both descriptions call the title a “double-episode”; the displayed runtimes
+are 45 and 48 minutes, respectively. This confirms the one-record choice for
+each complete release while retaining the two part codes and overall numbers.
+The screenshot confirms the listing presentation, not playback availability.
 
 ### Season 38 coverage
 
