@@ -31,7 +31,7 @@ Checked on 2026-11-30. The [TVDB season 0 listing](https://thetvdb.com/series/th
 provides direct episode pages for all 48 Tracey Ullman shorts, 12 cataloged
 Disney+ shorts, the 2007 film, and six Disney+ exclusive episodes kept outside
 the numbered seasons. TVDB's [official seasons 1–38](https://thetvdb.com/series/the-simpsons)
-provide direct pages for 801 local numbered episodes and all 38 season records.
+provide direct pages for 816 local numbered episode records and all 38 season records.
 Verified page IDs are stored in `tvdb`; the guide generates their direct links.
 TVDB's episode numbers are not our canonical IDs, and its dates and titles were
 not copied into release data. The known differences are listed in
@@ -46,7 +46,7 @@ entries. Both production codes and overall numbers remain in plural fields.
 The maintainer requested French (France) releases for the Disney+ exclusives.
 For `sdpe04`–`sdpe06`, the France Disney+ dates are assumed to match the English
 US dates, not independently verified; existing French release dates are retained.
-Season 38 has a season link but no local episode records yet.
+Season 38 episode records were added on 2026-12-06 from the [English season 38 table](https://en.wikipedia.org/wiki/The_Simpsons_season_38), cross-checked against [TVDB's official season 38 list](https://thetvdb.com/series/the-simpsons/seasons/official/38) and the [Wikisimpsons season 38 list](https://simpsonswiki.com/wiki/Season_38). The first nine already aired entries have their US/FOX release dates, production codes, and overall numbers. Entries 10–15 have verified English titles and TVDB IDs, but their listed future dates are schedules, not completed releases. Their production codes, releases, and overall numbers remain omitted pending verification. All fifteen numbered episodes follow the established `16:9` aspect-ratio rule. The first eight have verified standalone English Wikipedia episode links; the ninth currently redirects to the season article, so its episode link is omitted.
 The 2007 film keeps [TVDB season 0 episode 50](https://thetvdb.com/series/the-simpsons/episodes/355231)
 as its `tvdb` identifier and has a separate `links.tvdb_movie` destination for
 the linked [TVDB movie record](https://thetvdb.com/movies/the-simpsons-movie).
@@ -285,14 +285,15 @@ list](https://simpsonswiki.com/wiki/Disney%2B_exclusive_episodes) identifies the
 six exclusive records by eight production codes: `35ABF19`–`35ABF22` and
 `36ABF19`–`36ABF22`. These are `sdpe01`–`sdpe06`, including two two-part
 releases. Their `en` US release entries have `network: "Disney+"`;
-the 801 numbered episodes' US entries have `network: "FOX"`. The 22
+the 810 numbered episodes with dated US entries have `network: "FOX"`. The 22
 English entries whose country was still omitted were identified as US
 premieres from this episode classification. The separate GB/Sky1 release in
 `s20e14` remains alongside its later US/FOX release.
 The [Wikisimpsons broadcast-order list](https://simpsonswiki.com/wiki/List_of_episodes)
 was cross-checked on 2026-11-02: its Disney+ sections correspond to the same
-eight production-coded parts. It also lists four later season 38 broadcasts that are not yet
-in this dataset; none is marked as a Disney+ premiere.
+eight production-coded parts. The four later season 38 broadcasts noted in the
+November 2026 review are now included in the season 38 records; none is marked
+as a Disney+ premiere.
 
 The [season 32 episode list](https://fr.wikipedia.org/wiki/Saison_32_des_Simpson)
 also records a Canadian broadcast of `s32e04` on 2020-10-18 before its US

@@ -121,9 +121,9 @@ The screenshot confirms the listing presentation, not playback availability.
 
 ### Season 38 coverage
 
-The local [`s38` season record](data/seasons/s38.json) has a TVDB season link but no local episode records. [TVDB season 38](https://thetvdb.com/series/the-simpsons/seasons/official/38) lists S38E01–S38E15, including future scheduled dates as of this review.
+Checked on 2026-12-06 against the [English season 38 episode table](https://en.wikipedia.org/wiki/The_Simpsons_season_38), [TVDB season 38](https://thetvdb.com/series/the-simpsons/seasons/official/38), and the [Wikisimpsons season 38 table](https://simpsonswiki.com/wiki/Season_38). Local records `s38e01`–`s38e15` now cover the fifteen listed FOX season slots. `s38e01`–`s38e09` have dated US releases and production codes. `s38e10`–`s38e15` are scheduled entries; their projected dates have not been entered as actual releases.
 
-**Next step:** Verify titles, release dates, production codes, and regional releases before adding individual season 38 records. Separate already aired episodes from scheduled ones.
+**Next step:** After each scheduled broadcast, verify its actual date and production code, then add its release and overall number. Verify regional releases separately.
 
 ### Earlier non-US broadcasts
 
