@@ -1,5 +1,26 @@
 # Disney+ content ID sources
 
+## Catalog observation on December 6, 2026
+
+`scripts-misc/disneyplus_metadata.py` used the signed-in English Disney+
+catalog and playback manifests through a Canadian account. It matched 800
+regular episode records to Disney+ items by the stored content ID; two pairs
+share one Disney+ item, for 798 distinct items. Sixteen records had no stored
+content ID and were not queried: `s03e01` and `s38e01`–`s38e15`.
+For each match the script recorded Disney+'s season and episode number, its
+English display title, and the HLS audio and subtitle
+language labels. `observed_at` is the date of this check. The source for an
+individual record is `https://www.disneyplus.com/play/<content_id>` using its
+stored content ID. Playback language lists describe this account and date,
+not enduring or worldwide availability.
+
+For example, [Disney+'s `s09e03` item](https://www.disneyplus.com/play/384b528d-a034-4f52-b02f-1afdc37f2b85)
+appeared as season 9, episode 4, while the API's canonical aired-order ID
+remains `s09e03`. Across the import, 34 records had a Disney+ episode number
+different from their aired-order number. The importer does not assign record
+IDs from provider numbers.
+Its matching method and data semantics are documented in [STREAMING.md](STREAMING.md).
+
 ## Shorts and Yule Log added November 1, 2026
 
 The repository owner supplied 13 French-language display titles and

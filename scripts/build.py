@@ -198,7 +198,8 @@ def parse_record(path, dataset):
     if disney is not None:
         if not isinstance(disney, dict) or not disney:
             raise ValidationError(f"{path}: streaming.disney_plus must be a nonempty object")
-        allowed = {"content_id", "url"}
+        allowed = {"content_id", "url", "season", "episode", "titles",
+                   "audio_languages", "subtitle_languages", "observed_at"}
         if set(disney) - allowed:
             raise ValidationError(f"{path}: unsupported Disney+ playback field(s): {sorted(set(disney) - allowed)}")
         content_id = disney.get("content_id")
@@ -214,6 +215,33 @@ def parse_record(path, dataset):
             url_id = parsed.path.strip("/").split("/")[-1]
             if content_id is not None and content_id != url_id:
                 raise ValidationError(f"{path}: Disney+ URL and content_id disagree")
+        for field in ("season", "episode"):
+            if field in disney and (dataset != "episodes" or type(disney[field]) is not int or disney[field] < 1):
+                raise ValidationError(f"{path}: Disney+ {field} must be a positive episode number")
+        for field in ("titles",):
+            if field in disney:
+                values = disney[field]
+                if not isinstance(values, dict) or not values or any(
+                    not isinstance(lang, str) or not LANG_TAG.fullmatch(lang)
+                    or not isinstance(value, str) or not value.strip()
+                    for lang, value in values.items()
+                ):
+                    raise ValidationError(f"{path}: Disney+ {field} must map language tags to nonempty text")
+        for field in ("audio_languages", "subtitle_languages"):
+            if field in disney:
+                values = disney[field]
+                if not isinstance(values, list) or any(
+                    not isinstance(lang, str) or not LANG_TAG.fullmatch(lang) for lang in values
+                ) or len(values) != len(set(values)):
+                    raise ValidationError(f"{path}: Disney+ {field} must be a unique list of language tags")
+        if "observed_at" in disney:
+            value = disney["observed_at"]
+            try:
+                if not isinstance(value, str) or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value):
+                    raise ValueError("format")
+                date.fromisoformat(value)
+            except ValueError as exc:
+                raise ValidationError(f"{path}: Disney+ observed_at must be YYYY-MM-DD") from exc
     return record
 
 

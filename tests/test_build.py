@@ -78,7 +78,7 @@ class BuildTests(unittest.TestCase):
             self.assertTrue((out.parent / "index.html").is_file())
             self.assertTrue((out.parent / "docs" / "index.html").is_file())
             self.assertTrue((out.parent / "site-i18n.js").is_file())
-            self.assertIn('href="/docs/"', (out.parent / "index.html").read_text())
+            self.assertIn('href="/docs/"', (out.parent / "index.html").read_text(encoding="utf-8"))
             landing = (out.parent / "index.html").read_text(encoding="utf-8")
             self.assertIn('id="language-select"', landing)
             self.assertIn('src="site-i18n.js"', landing)
@@ -96,9 +96,9 @@ class BuildTests(unittest.TestCase):
             used_keys = set(re.findall(r'data-i18n(?:-html|-aria)?="([A-Za-z][A-Za-z0-9]*)"',
                                        landing + guide))
             self.assertFalse(used_keys - french_keys)
-            self.assertIn('href="/episodes/"', (out.parent / "index.html").read_text())
+            self.assertIn('href="/episodes/"', (out.parent / "index.html").read_text(encoding="utf-8"))
             self.assertEqual(guide.count('<tr class="episode-row"'),
-                             len(json.loads((out / "episodes.json").read_text())))
+                             len(json.loads((out / "episodes.json").read_text(encoding="utf-8"))))
             self.assertEqual(guide.count('<tr class="episode-row media-row"'), 72)
             ids = re.findall(r'\bid="([^"]+)"', guide)
             controls = re.findall(r'\baria-controls="([^"]+)"', guide)
@@ -267,13 +267,13 @@ class BuildTests(unittest.TestCase):
             self.assertEqual(disney_episodes["sdpe06"]["overall_number"], 809)
             self.assertIn("https://www.disneyplus.com/play/1173a9d5-2521-4f37-b6a1-cddbd20fb393", guide)
             self.assertEqual(episodes["s36e01"]["titles"]["fr-CA"], "La fête de Bart")
-            api_spec = json.loads((out.parent / "openapi.json").read_text())
+            api_spec = json.loads((out.parent / "openapi.json").read_text(encoding="utf-8"))
             self.assertEqual(api_spec["openapi"], "3.0.3")
             self.assertIn("/v1/episodes.json", api_spec["paths"])
             self.assertIn("/v1/disney-plus-episodes.json", api_spec["paths"])
             self.assertIn("/v1/shorts/disney-plus.json", api_spec["paths"])
             self.assertIn("/v1/movies.json", api_spec["paths"])
-            production = json.loads((out / "production.json").read_text())
+            production = json.loads((out / "production.json").read_text(encoding="utf-8"))
             self.assertEqual(production["7G08"], {"dataset": "episodes", "id": "s01e01"})
             self.assertEqual(production["MG01"], {"dataset": "shorts/tracey-ullman", "id": "MG01"})
             self.assertEqual(production["MG48"], {"dataset": "shorts/tracey-ullman", "id": "MG48"})
@@ -337,8 +337,8 @@ class BuildTests(unittest.TestCase):
                              "Maggie Simpson dans « Le Jeu du Destin »")
             self.assertTrue(all("production_code" not in record for record in disney_shorts.values()))
             self.assertNotIn("apocalypse-doh", production)
-            self.assertEqual(json.loads((out / "commercials.json").read_text()), {})
-            seasons = json.loads((out / "seasons.json").read_text())
+            self.assertEqual(json.loads((out / "commercials.json").read_text(encoding="utf-8")), {})
+            seasons = json.loads((out / "seasons.json").read_text(encoding="utf-8"))
             self.assertEqual(len(seasons), 38)
             self.assertEqual(sum("wikipedia_fr" in record.get("links", {}) for record in seasons.values()), 38)
             self.assertEqual(seasons["s05"]["links"]["wikipedia_fr"],
@@ -352,7 +352,7 @@ class BuildTests(unittest.TestCase):
             self.assertEqual(seasons["s20"]["amazon_listings"][0]["format"], "blu_ray")
             self.assertEqual(seasons["s14"]["amazon_listings"][0]["url"],
                              "https://www.amazon.ca/dp/B005SOH7QS")
-            movies = json.loads((out / "movies.json").read_text())
+            movies = json.loads((out / "movies.json").read_text(encoding="utf-8"))
             self.assertEqual(set(movies), {"movie-2007", "movie-2027"})
             self.assertEqual(movies["movie-2007"]["release_date"], "2007-07-27")
             self.assertEqual(movies["movie-2007"]["production_code"], "Movie1")
@@ -371,7 +371,7 @@ class BuildTests(unittest.TestCase):
             self.assertEqual(specials["the-simpsons-yule-log"]["titles"]["fr"],
                              "The Simpsons Yule Log")
             self.assertNotIn("the-simpsons-yule-log", production)
-            self.assertEqual(json.loads((out / "manifest.json").read_text())["api_version"], 1)
+            self.assertEqual(json.loads((out / "manifest.json").read_text(encoding="utf-8"))["api_version"], 1)
 
     def test_rejects_duplicate_external_ids(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -554,3 +554,23 @@ class StreamingTests(unittest.TestCase):
     def test_rejects_unsupported_language_overrides(self):
         with self.assertRaisesRegex(module.ValidationError, 'unsupported Disney'):
             self._parse({'content_id':'abc','audio_language':'fr-CA'})
+
+    def test_accepts_observed_catalog_fields(self):
+        disney = {'content_id': 'abc', 'season': 9, 'episode': 3,
+                  'titles': {'en-US': "Lisa's Sax"},
+                  'audio_languages': ['en-US', 'fr-CA'],
+                  'subtitle_languages': [], 'observed_at': '2026-12-06'}
+        self.assertEqual(self._parse(disney)['streaming']['disney_plus'], disney)
+
+    def test_rejects_bad_observation(self):
+        for field, value in [('season', True), ('episode', 0),
+                             ('titles', {'fr_ca': 'Titre'}),
+                             ('audio_languages', ['en-US', 'en-US']),
+                             ('subtitle_languages', ['fr_ca']),
+                             ('observed_at', '2026-02-30')]:
+            with self.subTest(field=field), self.assertRaises(module.ValidationError):
+                self._parse({'content_id': 'abc', field: value})
+
+    def test_rejects_provider_descriptions(self):
+        with self.assertRaisesRegex(module.ValidationError, 'unsupported Disney'):
+            self._parse({'content_id': 'abc', 'descriptions': {'en': 'Copy'}})

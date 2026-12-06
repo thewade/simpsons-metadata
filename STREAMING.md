@@ -17,6 +17,21 @@ A record may optionally contain:
 
 Either `url` or `content_id` may be provided; both must agree if supplied. Values above are placeholders: **do not import them**. Use IDs copied from real Disney+ pages. Do not fabricate content IDs from season/episode numbers.
 
+For numbered episodes, a repeatable observation can also store Disney+'s own
+`season` and `episode` numbers, localized `titles` (a language-tagged object),
+`audio_languages` and `subtitle_languages` (arrays
+of HLS language tags), and `observed_at` (YYYY-MM-DD). These values describe
+the signed-in account's catalog and playback manifest on that date. Provider
+episode numbers do not change this API's aired-order record ID. A subtitle
+language indicates a displayed track, not the source dialogue language; a
+French track is not proof of Quebec dialogue. Text must be tagged with the
+verified catalog/profile language, not inferred from track availability.
+
+The workspace script `scripts-misc/disneyplus_metadata.py` refreshes records
+by matching their stored content IDs. It uses the current Disney+ session,
+and its `--text-language` option tags the profile language used for titles.
+Disney+ descriptions are excluded from the imported data and schema.
+
 - Disney+ does not provide a documented public link parameter that forces original 4:3 versus remastered 16:9 playback.
 - No supported public URL parameters are known for forcing audio language, subtitle language, timestamps or selected playback intervals.
 - Keep scene timestamps as separate metadata if needed; don't append unverified query parameters to these URLs.
