@@ -65,9 +65,11 @@ The repository owner supplied 13 French-language display titles and
 `/fr-ca/play/<content_id>` links from Disney+'s French Canadian pages. Twelve
 matched or added records in
 `data/shorts/disney-plus/`; the hour-long Yule Log was added to `data/specials/`.
-The display titles are stored as `titles.fr`, with subsequent corrections from
-the repository owner. The locale of the page does not establish a Quebec dub or
-region-specific title. The IDs are stored under
+The display titles were initially stored as `titles.fr`, with subsequent
+corrections from the repository owner. Five shorts now use separate canonical
+`fr-CA` and `fr-FR` titles after comparison with both profile catalogs; see
+[SOURCES.md](SOURCES.md#french-titles-of-disney-shorts-reviewed-2026-12-07).
+The locale of a page does not establish a Quebec dub. The IDs are stored under
 `streaming.disney_plus.content_id`. The API constructs locale-neutral play
 links from those IDs. Four *Simpsons × Fortnite* shorts remain without Disney+
 IDs because none were supplied for them.

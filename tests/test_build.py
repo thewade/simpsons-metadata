@@ -332,12 +332,23 @@ class BuildTests(unittest.TestCase):
                 "plusaversary": "3c791468-6f02-4c33-bbff-ee4b54ef8feb",
                 "te-deseo-lo-mejor": "4d935ff3-aa17-4e11-975a-30009a09b359",
             }
+            regional_short_ids = {
+                "playdate-with-destiny", "rogue-not-quite-one", "the-longest-daycare",
+                "the-simpsons-meet-the-bocellis-in-feliz-navidad", "when-billie-met-lisa",
+            }
             for short_id, content_id in supplied_short_ids.items():
                 self.assertEqual(disney_shorts[short_id]["streaming"]["disney_plus"]["content_id"], content_id)
-                self.assertIn("fr", disney_shorts[short_id]["titles"])
-                self.assertNotIn("fr-CA", disney_shorts[short_id]["titles"])
-            self.assertEqual(disney_shorts["playdate-with-destiny"]["titles"]["fr"],
-                             "Maggie Simpson dans « Le Jeu du Destin »")
+                french = set(disney_shorts[short_id]["titles"]) - {"en"}
+                self.assertEqual(french, {"fr-CA", "fr-FR"} if short_id in regional_short_ids
+                                 else {"fr"})
+            self.assertEqual(disney_shorts["playdate-with-destiny"]["titles"]["fr-FR"],
+                             "Maggie Simpson dans « Rendez-vous avec le destin »")
+            for short_id in ("playdate-with-destiny", "rogue-not-quite-one",
+                             "the-longest-daycare", "the-force-awakens-from-its-nap"):
+                for language, title in disney_shorts[short_id]["titles"].items():
+                    if language != "en":
+                        self.assertTrue(title.startswith("Maggie Simpson dans « ") and
+                                        title.endswith(" »"), (short_id, language, title))
             self.assertTrue(all("production_code" not in record for record in disney_shorts.values()))
             self.assertNotIn("apocalypse-doh", production)
             self.assertEqual(json.loads((out / "commercials.json").read_text(encoding="utf-8")), {})

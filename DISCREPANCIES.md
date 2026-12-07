@@ -23,6 +23,13 @@ See [SOURCES.md](SOURCES.md#tvdb-seasons-and-episodes) for the import scope.
 - **Dates:** The local first release is `2012-07-13` at theaters. [TVDB's episode page](https://thetvdb.com/series/the-simpsons/episodes/4531854) lists `2013-02-17` on FOX. [Wikisimpsons](https://simpsonswiki.com/wiki/The_Longest_Daycare) identifies February 17 as a television broadcast and also reports earlier 2012 screenings outside the US.
 - **Next step:** Verify the theatrical premiere and FOX broadcast using release or broadcast records. Consider a distinct FOX `releases` entry. Check the earlier international screenings before describing July 13 as the first public release.
 
+### The Longest Daycare French titles (regional decision, 2026-12-07)
+
+- **Record:** [`the-longest-daycare`](data/shorts/disney-plus/the-longest-daycare.json).
+- **Competing display values:** The [Québec film-classification record](https://repertoire.cinema.mcc.gouv.qc.ca/film/maggie-simpson-dans-le-jour-de-garderie-le-plus-long-368927/) lists “Maggie Simpson dans - Le jour de garderie le plus long” for its French version. The [Disney+ fr-CA page](https://www.disneyplus.com/fr-ca/browse/entity-066a121a-a89a-44a8-9f2d-56b21f0c7241) currently displays the English “Maggie Simpson in \"The Longest Daycare\"”; the [Disney+ fr-FR page](https://www.disneyplus.com/fr-fr/browse/entity-066a121a-a89a-44a8-9f2d-56b21f0c7241) displays “Dure journée pour Maggie.”
+- **Decision:** Canonical `fr-CA` uses the Québec classification wording and canonical `fr-FR` uses the France Disney+ wording. Both follow the maintainer's `Maggie Simpson dans « … »` format. The provider-specific `streaming.disney_plus.titles` retain the displayed text without that normalization.
+- **Next step:** Check a Québec theatrical title card or distributor material for the original punctuation, and recheck the Canadian Disney+ page if its catalog title changes.
+
 ### Tracey Ullman broadcast dates
 
 The local dates follow the [Wikipedia shorts list cited in SOURCES.md](SOURCES.md#short-film-sources).

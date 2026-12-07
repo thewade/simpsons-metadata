@@ -343,6 +343,27 @@ codes for its nine films, and no verified codes were found for the other seven
 shorts. All 16 use stable lowercase title slugs; `production_code` is omitted.
 Full-length Disney+ exclusive episodes are in `data/disney-plus-episodes/`.
 
+### French titles of Disney+ shorts (reviewed 2026-12-07)
+
+The signed-in `fr-CA` and `fr-FR` Disney+ profiles displayed different titles
+for five shorts. Their canonical `titles` now retain separate regional values;
+the `streaming.disney_plus.titles` fields preserve the catalog text verbatim.
+For Maggie shorts, the canonical French typography follows the maintainer's
+`Maggie Simpson dans « … »` format, including when a Disney+ page omits the
+series prefix or guillemets.
+
+| Record | Canadian source | France source |
+| --- | --- | --- |
+| `playdate-with-destiny` | [Disney+ fr-CA](https://www.disneyplus.com/fr-ca/browse/entity-6ea838b5-b5ac-45e0-8980-881d906a91a0) | [Disney+ fr-FR](https://www.disneyplus.com/fr-fr/browse/entity-6ea838b5-b5ac-45e0-8980-881d906a91a0) |
+| `rogue-not-quite-one` | [Disney+ fr-CA](https://www.disneyplus.com/fr-ca/browse/entity-13c6353b-7794-420c-9a84-831b4943d271) | [Disney+ fr-FR](https://www.disneyplus.com/fr-fr/browse/entity-13c6353b-7794-420c-9a84-831b4943d271) |
+| `the-longest-daycare` | [Québec film classification](https://repertoire.cinema.mcc.gouv.qc.ca/film/maggie-simpson-dans-le-jour-de-garderie-le-plus-long-368927/) | [Disney+ fr-FR](https://www.disneyplus.com/fr-fr/browse/entity-066a121a-a89a-44a8-9f2d-56b21f0c7241) |
+| `the-simpsons-meet-the-bocellis-in-feliz-navidad` | [Disney+ fr-CA](https://www.disneyplus.com/fr-ca/browse/entity-1dcf7fc2-0989-44eb-992c-938c07a1c26f) | [Disney+ fr-FR](https://www.disneyplus.com/fr-fr/browse/entity-1dcf7fc2-0989-44eb-992c-938c07a1c26f) |
+| `when-billie-met-lisa` | [Disney+ fr-CA](https://www.disneyplus.com/fr-ca/browse/entity-ea439976-b9b0-4ac6-b79f-77c7b1a709da) | [Disney+ fr-FR](https://www.disneyplus.com/fr-fr/browse/entity-ea439976-b9b0-4ac6-b79f-77c7b1a709da) |
+
+The Canadian Disney+ page for `the-longest-daycare` currently displays its
+English title; the Québec classification record supplies its French Canadian
+theatrical title. See [DISCREPANCIES.md](DISCREPANCIES.md) for that distinction.
+
 [The Simpsons Yule Log](https://simpsonswiki.com/wiki/The_Simpsons_Yule_Log)
 is an hour-long Disney+ special, so it is in `data/specials/`, keyed by a title
 slug without a production code. Its December 22, 2025 release date comes from
