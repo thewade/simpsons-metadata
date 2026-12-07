@@ -20,8 +20,10 @@ Either `url` or `content_id` may be provided; both must agree if supplied. Value
 For numbered episodes, a repeatable observation can also store Disney+'s own
 `season` and `episode` numbers, localized `titles` (a language-tagged object),
 `audio_languages` and `subtitle_languages` (arrays of HLS language tags), and
-`observed_at` (YYYY-MM-DD). These values describe
-the signed-in account's catalog and playback manifest on that date. Provider
+`observed_at` (YYYY-MM-DD). It is the date these catalog and track fields were
+first observed or last changed; an unchanged recheck preserves the earlier
+date. The values describe the signed-in account's catalog and playback
+manifest. Provider
 episode numbers do not change this API's aired-order record ID. A subtitle
 language indicates a displayed track, not the source dialogue language; a
 French track is not proof of Quebec dialogue. Text must be tagged with the

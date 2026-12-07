@@ -33,7 +33,8 @@ share one Disney+ item, for 798 distinct items. At that time, sixteen records ha
 content ID and were not queried: `s03e01` and `s38e01`–`s38e15`.
 For each match the script recorded Disney+'s season and episode number, its
 English display title, and the HLS audio and subtitle language labels.
-`observed_at` is the date of this check. The source for an
+`observed_at` records this initial observation date; later rechecks leave it
+unchanged unless a provider value changes. The source for an
 individual record is `https://www.disneyplus.com/play/<content_id>` using its
 stored content ID. Playback language lists describe this account and date,
 not enduring or worldwide availability.
