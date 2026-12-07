@@ -215,9 +215,20 @@ def parse_record(path, dataset):
             url_id = parsed.path.strip("/").split("/")[-1]
             if content_id is not None and content_id != url_id:
                 raise ValidationError(f"{path}: Disney+ URL and content_id disagree")
-        for field in ("season", "episode"):
-            if field in disney and (dataset != "episodes" or type(disney[field]) is not int or disney[field] < 1):
-                raise ValidationError(f"{path}: Disney+ {field} must be a positive episode number")
+        if "season" in disney:
+            if dataset == "episodes":
+                if type(disney["season"]) is not int or disney["season"] < 1:
+                    raise ValidationError(f"{path}: Disney+ season must be a positive season number")
+            elif dataset == "disney-plus-episodes":
+                if disney["season"] != "Exclusives":
+                    raise ValidationError(f"{path}: Disney+ exclusive season must be 'Exclusives'")
+            else:
+                raise ValidationError(f"{path}: Disney+ season is only for episodes")
+        if "episode" in disney and (dataset not in ("episodes", "disney-plus-episodes")
+                                    or type(disney["episode"]) is not int or disney["episode"] < 1):
+            raise ValidationError(f"{path}: Disney+ episode must be a positive episode number")
+        if dataset == "disney-plus-episodes" and ("season" in disney) != ("episode" in disney):
+            raise ValidationError(f"{path}: Disney+ exclusive season and episode must be supplied together")
         for field in ("titles",):
             if field in disney:
                 values = disney[field]

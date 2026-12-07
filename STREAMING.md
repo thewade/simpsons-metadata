@@ -19,16 +19,23 @@ Either `url` or `content_id` may be provided; both must agree if supplied. Value
 
 For numbered episodes, a repeatable observation can also store Disney+'s own
 `season` and `episode` numbers, localized `titles` (a language-tagged object),
-`audio_languages` and `subtitle_languages` (arrays
-of HLS language tags), and `observed_at` (YYYY-MM-DD). These values describe
+`audio_languages` and `subtitle_languages` (arrays of HLS language tags), and
+`observed_at` (YYYY-MM-DD). These values describe
 the signed-in account's catalog and playback manifest on that date. Provider
 episode numbers do not change this API's aired-order record ID. A subtitle
 language indicates a displayed track, not the source dialogue language; a
 French track is not proof of Quebec dialogue. Text must be tagged with the
 verified catalog/profile language, not inferred from track availability.
 
+Disney+ exclusive episodes use `season: "Exclusives"` and a positive `episode`
+number for their order within that distinct provider season. These values do
+not change the canonical `sdpe` release-order IDs. Shorts and films carry
+observed titles, audio and subtitle language lists, and an observation date;
+they omit `season` and `episode`.
+
 The workspace script `scripts-misc/disneyplus_metadata.py` refreshes records
-by matching their stored content IDs. It uses the current Disney+ session,
+by matching their stored content IDs across regular episodes, exclusive
+episodes, Disney+ shorts, and films. It uses the current Disney+ session,
 and its `--text-language` option tags the profile language used for titles.
 Disney+ descriptions are excluded from the imported data and schema.
 

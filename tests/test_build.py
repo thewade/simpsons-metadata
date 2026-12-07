@@ -533,11 +533,11 @@ if __name__ == "__main__":
     unittest.main()
 
 class StreamingTests(unittest.TestCase):
-    def _parse(self, disney):
+    def _parse(self, disney, dataset='episodes', ident='s01e01'):
         with tempfile.TemporaryDirectory() as temp:
-            path = Path(temp) / 's01e01.json'
-            path.write_text(json.dumps({'id':'s01e01', 'titles':{'en':'Example'},'streaming':{'disney_plus': disney}}))
-            return module.parse_record(path,'episodes')
+            path = Path(temp) / f'{ident}.json'
+            path.write_text(json.dumps({'id':ident, 'titles':{'en':'Example'},'streaming':{'disney_plus': disney}}))
+            return module.parse_record(path,dataset)
 
     def test_accepts_verified_shape(self):
         record = self._parse({'content_id':'abc-123','url':'https://www.disneyplus.com/play/abc-123'})
@@ -574,3 +574,25 @@ class StreamingTests(unittest.TestCase):
     def test_rejects_provider_descriptions(self):
         with self.assertRaisesRegex(module.ValidationError, 'unsupported Disney'):
             self._parse({'content_id': 'abc', 'descriptions': {'en': 'Copy'}})
+
+    def test_nonseason_items_accept_observations_without_episode_numbers(self):
+        disney = {'content_id': 'abc', 'titles': {'en': 'Provider title'},
+                  'audio_languages': ['en'], 'subtitle_languages': ['fr-CA'],
+                  'observed_at': '2026-12-06'}
+        for dataset, ident in [('shorts/disney-plus', 'sample-short'),
+                               ('movies', 'movie-2007')]:
+            with self.subTest(dataset=dataset):
+                self.assertEqual(self._parse(disney, dataset, ident)['streaming']['disney_plus'], disney)
+                with self.assertRaisesRegex(module.ValidationError, 'season'):
+                    self._parse({**disney, 'season': 1}, dataset, ident)
+
+    def test_exclusive_uses_named_disney_season_and_order(self):
+        disney = {'content_id': 'abc', 'season': 'Exclusives', 'episode': 2,
+                  'observed_at': '2026-12-06'}
+        self.assertEqual(self._parse(disney, 'disney-plus-episodes', 'sdpe02')
+                         ['streaming']['disney_plus'], disney)
+        for changed in ({**disney, 'season': 99}, {**disney, 'episode': 0},
+                        {key: value for key, value in disney.items() if key != 'season'},
+                        {key: value for key, value in disney.items() if key != 'episode'}):
+            with self.subTest(changed=changed), self.assertRaises(module.ValidationError):
+                self._parse(changed, 'disney-plus-episodes', 'sdpe02')

@@ -1,15 +1,39 @@
 # Disney+ content ID sources
 
+## Season 38 matches checked December 6, 2026
+
+The signed-in Canadian Disney+ account listed nine items in its `Season 38`
+group, also visible on [Disney+'s series page](https://www.disneyplus.com/browse/entity-c88bb35c-880b-437e-9187-ab59b52df1a2).
+Each had the same episode number and English title as the API's aired
+order record, so the importer added its content ID and observed catalog and
+track fields to `s38e01`–`s38e09`:
+
+| Record | Disney+ item |
+| --- | --- |
+| `s38e01` | [The Children's Book Job](https://www.disneyplus.com/play/95f4ba63-c9ed-4490-8303-e29853cd2a1a) |
+| `s38e02` | [Diary of a Chimpy Kid](https://www.disneyplus.com/play/e5a88f18-6d70-4072-bef4-c5afbddde4b6) |
+| `s38e03` | [Treehouse of Horror Presents: The Revengening](https://www.disneyplus.com/play/f12b5ce6-4160-46df-857d-c6beb3e0dcff) |
+| `s38e04` | [Treehouse of Horror XXXVII](https://www.disneyplus.com/play/e777c64f-f1b6-4db1-91ee-0a2617ba2e94) |
+| `s38e05` | [Testing 1-2-3](https://www.disneyplus.com/play/6c3eb1a5-26f1-42de-83d0-2981179f5f2b) |
+| `s38e06` | [The Kosmic Kruiser](https://www.disneyplus.com/play/33815a52-4556-40be-9c5f-5c768ad7570f) |
+| `s38e07` | [Dream Scenari-Moe](https://www.disneyplus.com/play/099e5742-3dd6-4b5b-a393-db9bfd5adeb4) |
+| `s38e08` | [Curb Your Expectations](https://www.disneyplus.com/play/738e4a91-90ac-404c-8e42-95c15352963e) |
+| `s38e09` | [Jersey Score](https://www.disneyplus.com/play/d74b0e1c-fab7-4182-bac4-38c1cddbe977) |
+
+`s38e10`–`s38e15` were not in that catalog group and retain no Disney+ ID.
+`s03e01` also remains without an ID. A Disney+ listing or play URL is a
+dated observation, not a claim of availability in every region.
+
 ## Catalog observation on December 6, 2026
 
 `scripts-misc/disneyplus_metadata.py` used the signed-in English Disney+
 catalog and playback manifests through a Canadian account. It matched 800
 regular episode records to Disney+ items by the stored content ID; two pairs
-share one Disney+ item, for 798 distinct items. Sixteen records had no stored
+share one Disney+ item, for 798 distinct items. At that time, sixteen records had no stored
 content ID and were not queried: `s03e01` and `s38e01`–`s38e15`.
 For each match the script recorded Disney+'s season and episode number, its
-English display title, and the HLS audio and subtitle
-language labels. `observed_at` is the date of this check. The source for an
+English display title, and the HLS audio and subtitle language labels.
+`observed_at` is the date of this check. The source for an
 individual record is `https://www.disneyplus.com/play/<content_id>` using its
 stored content ID. Playback language lists describe this account and date,
 not enduring or worldwide availability.
@@ -18,8 +42,21 @@ For example, [Disney+'s `s09e03` item](https://www.disneyplus.com/play/384b528d-
 appeared as season 9, episode 4, while the API's canonical aired-order ID
 remains `s09e03`. Across the import, 34 records had a Disney+ episode number
 different from their aired-order number. The importer does not assign record
-IDs from provider numbers.
-Its matching method and data semantics are documented in [STREAMING.md](STREAMING.md).
+IDs from provider numbers. Its matching method and data semantics are
+documented in [STREAMING.md](STREAMING.md).
+
+The same signed-in account was used on December 6, 2026 to observe all six
+full-length Disney+ exclusives, twelve Disney+ shorts, and the 2007 film, each
+matched by its stored content ID. The script read exclusives from the series'
+`Exclusives` group and shorts and the film from individual Disney+ entity
+pages. Their provider display titles and HLS audio and subtitle language
+labels were recorded. The six exclusive items were verified in the Disney+
+`Exclusives` season at positions 1 through 6, matching `sdpe01` through
+`sdpe06`; these provider positions are stored separately from canonical IDs.
+Shorts and the film have no season or episode number. Four Disney+
+short records and the announced 2027 film had no content ID to query. Each
+record's source is `https://www.disneyplus.com/play/<content_id>` using the ID
+stored on that record; availability reflects this account and date.
 
 ## Shorts and Yule Log added November 1, 2026
 
