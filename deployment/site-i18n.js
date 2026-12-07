@@ -112,6 +112,10 @@
     releaseFrance: "France",
     releaseUnitedKingdom: "Royaume-Uni",
     releaseDateUnknown: "Date non renseignée",
+    broadcastFrenchFrance: "Diffusion en français (France)",
+    broadcastFrenchQuebec: "Diffusion en français (Québec)",
+    disneyAudioFrenchFrance: "Audio français (France) sur Disney+",
+    disneyAudioFrenchQuebec: "Audio français (Québec) sur Disney+",
     networkEpisodeNumber: "N° d’épisode indiqué par le réseau : {number}",
     premiere: "Première diffusion",
     englishTitle: "Titre anglais",
@@ -210,6 +214,12 @@
       button.textContent = title;
       document.getElementById(button.getAttribute("aria-controls"))?.querySelector(".detail-top h4")
         ?.replaceChildren(document.createTextNode(title));
+    }
+    for (const badge of document.querySelectorAll("[data-availability-locale]")) {
+      badge.hidden = badge.dataset.availabilityLocale !== locale;
+    }
+    for (const badges of document.querySelectorAll(".availability-badges")) {
+      badges.hidden = !badges.querySelector("[data-availability-locale]:not([hidden])");
     }
     for (const field of document.querySelectorAll("[data-english-title]")) {
       field.hidden = locale === "en";

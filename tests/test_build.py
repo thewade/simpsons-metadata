@@ -46,6 +46,33 @@ class BuildTests(unittest.TestCase):
         self.assertIn('data-i18n="networkEpisodeNumber" data-number="12">Network-listed episode no. 12', guide)
         self.assertNotIn('TQS <test>', guide)
 
+    def test_guide_summary_availability_matches_french_region_and_release_type(self):
+        guide = module.render_episode_guide({
+            "seasons": {"s01": {"id": "s01"}},
+            "episodes": {"s01e01": {
+                "id": "s01e01", "titles": {"en": "Episode"},
+                "releases": [{"language": "fr-FR", "country": "FR"}],
+                "streaming": {"disney_plus": {
+                    "audio_languages": ["fr-CA"], "subtitle_languages": ["fr-FR"]}},
+            }},
+            "disney-plus-episodes": {"sdpe01": {
+                "id": "sdpe01", "titles": {"en": "Exclusive"},
+                "releases": [{"language": "fr-FR", "network": "Disney+"}],
+            }},
+            "movies": {"movie-2007": {
+                "id": "movie-2007", "titles": {"en": "Movie"},
+                "releases": [{"language": "fr-CA", "network": "Theatrical"}],
+            }},
+        })
+        episode_row = guide.split('id="s01e01"', 1)[1].split('</tr>', 1)[0]
+        self.assertIn('data-availability-locale="fr-FR" data-i18n="broadcastFrenchFrance" hidden', episode_row)
+        self.assertIn('data-availability-locale="fr-CA" data-i18n="disneyAudioFrenchQuebec" hidden', episode_row)
+        self.assertNotIn('disneyAudioFrenchFrance', episode_row)
+        exclusive_row = guide.split('id="sdpe01"', 1)[1].split('</tr>', 1)[0]
+        movie_row = guide.split('id="movie-2007"', 1)[1].split('</tr>', 1)[0]
+        self.assertNotIn('availability-badge', exclusive_row)
+        self.assertNotIn('availability-badge', movie_row)
+
     def test_episode_guide_escapes_metadata_and_links_only_known_ids(self):
         guide = module.render_episode_guide({
             "seasons": {"s01": {"id": "s01"}},
