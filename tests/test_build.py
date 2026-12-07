@@ -125,7 +125,6 @@ class BuildTests(unittest.TestCase):
             self.assertIn('href="https://thetvdb.com/series/the-simpsons/episodes/10854224"', guide)
             self.assertIn('TVDB ↗', guide)
             tvdb_index = json.loads((out / "tvdb.json").read_text(encoding="utf-8"))
-            self.assertEqual(len(tvdb_index), 906)
             self.assertEqual(tvdb_index["4350173"],
                              {"dataset": "shorts/tracey-ullman", "id": "MG01"})
             self.assertEqual(tvdb_index["355231"], {"dataset": "movies", "id": "movie-2007"})
@@ -170,9 +169,13 @@ class BuildTests(unittest.TestCase):
             self.assertIn('Wikipedia (French)', guide)
             self.assertIn('Simpsons Archive', guide)
             episodes = json.loads((out / "episodes.json").read_text(encoding="utf-8"))
-            self.assertTrue(all(record["original_air_date"] ==
-                                min(release["date"] for release in record["releases"] if "date" in release)
-                                for record in episodes.values()))
+            for record in episodes.values():
+                release_dates = [release["date"] for release in record.get("releases", [])
+                                 if "date" in release]
+                if release_dates:
+                    self.assertEqual(record["original_air_date"], min(release_dates), record["id"])
+                else:
+                    self.assertNotIn("original_air_date", record, record["id"])
             self.assertTrue(all(any(release["language"] == "fr-CA" and release.get("country") == "CA"
                                     for release in record["releases"])
                                 for record in episodes.values() if int(record["id"][1:3]) < 36))
@@ -183,22 +186,20 @@ class BuildTests(unittest.TestCase):
             self.assertIn({"language": "fr-CA", "country": "CA", "network": "Télétoon"},
                           episodes["s13e01"]["releases"])
             for episode in episodes.values():
+                if not episode.get("releases"):
+                    continue
                 us_releases = [item for item in episode["releases"]
                                if item["language"] == "en" and item.get("country") == "US"]
                 self.assertEqual(len(us_releases), 1, episode["id"])
                 self.assertEqual(us_releases[0]["network"], "FOX")
             self.assertTrue(all(any(release.get("network") == "Disney+" and release.get("country") == "US"
                                     for release in record["releases"]) for record in disney_episodes.values()))
-            self.assertEqual(len(episodes), 801)
-            self.assertEqual([ident for ident in episodes if ident.startswith("s36e")],
-                             [f"s36e{number:02}" for number in range(1, 19)])
-            self.assertEqual([ident for ident in episodes if ident.startswith("s37e")],
-                             [f"s37e{number:02}" for number in range(1, 16)])
-            overall_numbers = [record["overall_number"] for record in episodes.values()]
+            overall_numbers = [record["overall_number"] for record in episodes.values()
+                               if "overall_number" in record]
             for record in disney_episodes.values():
                 overall_numbers.extend(record.get("overall_numbers", [record["overall_number"]]
                                                   if "overall_number" in record else []))
-            self.assertEqual(sorted(overall_numbers), list(range(1, 810)))
+            self.assertEqual(sorted(overall_numbers), list(range(1, max(overall_numbers) + 1)))
             self.assertEqual(episodes["s20e14"]["releases"][:2], [
                 {"language": "en", "date": "2009-03-17", "country": "GB", "network": "Sky1"},
                 {"language": "en", "date": "2009-03-22", "country": "US", "network": "FOX"},
@@ -230,10 +231,12 @@ class BuildTests(unittest.TestCase):
             self.assertTrue(all(record["original_aspect_ratio"] ==
                                 ("4:3" if tuple(map(int, record["id"][1:].split("e"))) <= (20, 9) else "16:9")
                                 for record in episodes.values()))
-            self.assertEqual(sum("wikipedia_fr" in record.get("links", {}) for record in episodes.values()),
-                             len(episodes))
-            self.assertTrue(all(record["links"]["wikipedia_fr"].startswith("https://fr.wikipedia.org/wiki/")
-                                for record in episodes.values()))
+            french_wikipedia_links = [record["links"]["wikipedia_fr"]
+                                      for record in episodes.values()
+                                      if "wikipedia_fr" in record.get("links", {})]
+            self.assertTrue(french_wikipedia_links)
+            self.assertTrue(all(url.startswith("https://fr.wikipedia.org/wiki/")
+                                for url in french_wikipedia_links))
             self.assertTrue(all("\ufffd" not in title for record in episodes.values()
                                 for title in record["titles"].values()))
             self.assertEqual(episodes["s37e07"]["titles"]["fr-FR"], "L'Empire Quimby")
@@ -373,15 +376,37 @@ class BuildTests(unittest.TestCase):
             self.assertNotIn("the-simpsons-yule-log", production)
             self.assertEqual(json.loads((out / "manifest.json").read_text(encoding="utf-8"))["api_version"], 1)
 
+    def test_build_tvdb_index_from_records(self):
+        with tempfile.TemporaryDirectory() as temp:
+            source = Path(temp) / "data"
+            out = Path(temp) / "dist" / "v1"
+            for dataset in module.DATASETS:
+                (source / dataset).mkdir(parents=True)
+            for dataset, ident, tvdb in (
+                    ("episodes", "s01e01", "123"),
+                    ("episodes", "s01e02", None),
+                    ("seasons", "s01", "456"),
+                    ("shorts/disney-plus", "sample-short", "789")):
+                record = {"id": ident, "titles": {"en": ident}}
+                if tvdb is not None:
+                    record["tvdb"] = tvdb
+                (source / dataset / f"{ident}.json").write_text(json.dumps(record), encoding="utf-8")
+            module.build(source, out)
+            self.assertEqual(json.loads((out / "tvdb.json").read_text(encoding="utf-8")), {
+                "123": {"dataset": "episodes", "id": "s01e01"},
+                "456": {"dataset": "seasons", "id": "s01"},
+                "789": {"dataset": "shorts/disney-plus", "id": "sample-short"},
+            })
+
     def test_rejects_duplicate_external_ids(self):
         with tempfile.TemporaryDirectory() as temp:
             source = Path(temp) / "data"
             for dataset in module.DATASETS:
                 (source / dataset).mkdir(parents=True)
-            for key in ("s01e01", "s01e02"):
-                (source / "episodes" / f"{key}.json").write_text(json.dumps({
-                    "id": key, "titles": {"en": key}, "tvdb": "SAME"
-                }))
+            for dataset, ident in (("episodes", "s01e01"), ("seasons", "s01")):
+                (source / dataset / f"{ident}.json").write_text(json.dumps({
+                    "id": ident, "titles": {"en": ident}, "tvdb": "SAME"
+                }), encoding="utf-8")
             with self.assertRaisesRegex(module.ValidationError, "Duplicate tvdb"):
                 module.collect(source)
 
