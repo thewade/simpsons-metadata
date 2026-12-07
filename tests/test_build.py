@@ -322,10 +322,23 @@ class BuildTests(unittest.TestCase):
             self.assertEqual(production["Movie1"], {"dataset": "movies", "id": "movie-2007"})
             ullman = json.loads((out / "shorts" / "tracey-ullman.json").read_text(encoding="utf-8"))
             self.assertEqual(set(ullman), {f"MG{number:02}" for number in range(1, 49)})
-            self.assertEqual(ullman["MG09"]["original_air_date"], "1987-09-20")
-            self.assertTrue(all(record["releases"] ==
-                                [{"language": "en", "date": record["original_air_date"]}]
-                                for record in ullman.values()))
+            fox_dates = {
+                "MG09": "1987-09-27",
+                "MG16": "1987-12-13",
+                "MG17": "1987-12-20",
+                "MG28": "1988-05-08",
+                "MG29": "1988-05-01",
+            }
+            for record_id, record in ullman.items():
+                if record_id in fox_dates:
+                    date = fox_dates[record_id]
+                    self.assertEqual(record["original_air_date"], date)
+                    self.assertEqual(record["releases"], [
+                        {"language": "en-US", "date": date},
+                    ])
+                else:
+                    self.assertEqual(record["releases"],
+                                     [{"language": "en", "date": record["original_air_date"]}])
             self.assertEqual(ullman["MG40"]["titles"]["en"], "Simpson Xmas")
             self.assertTrue(all(record["links"]["simpsonswiki"].startswith("https://simpsonswiki.com/wiki/")
                                 for record in ullman.values()))

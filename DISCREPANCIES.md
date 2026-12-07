@@ -30,24 +30,27 @@ See [SOURCES.md](SOURCES.md#tvdb-seasons-and-episodes) for the import scope.
 - **Decision:** Canonical `fr-CA` uses the Québec classification wording and canonical `fr-FR` uses the France Disney+ wording. Both follow the maintainer's `Maggie Simpson dans « … »` format. The provider-specific `streaming.disney_plus.titles` retain the displayed text without that normalization.
 - **Next step:** Check a Québec theatrical title card or distributor material for the original punctuation, and recheck the Canadian Disney+ page if its catalog title changes.
 
-### Tracey Ullman broadcast dates
+### Tracey Ullman broadcast dates (resolved 2026-12-07)
 
-The local dates follow the [Wikipedia shorts list cited in SOURCES.md](SOURCES.md#short-film-sources).
+The previous local dates followed the [Wikipedia shorts list cited in SOURCES.md](SOURCES.md#short-film-sources).
 TVDB's [season 0 listing](https://thetvdb.com/series/the-simpsons/seasons/official/0)
 agrees with the [Wikisimpsons production-order list](https://simpsonswiki.com/wiki/List_of_episodes_by_production_order)
 on these five conflicting dates:
 
-| Record | Local date | TVDB and Wikisimpsons date |
-| --- | --- | --- |
-| [`MG09`](data/shorts/tracey-ullman/MG09.json) | 1987-09-20 | 1987-09-22 |
-| [`MG16`](data/shorts/tracey-ullman/MG16.json) | 1987-12-12 | 1987-12-13 |
-| [`MG17`](data/shorts/tracey-ullman/MG17.json) | 1987-12-19 | 1987-12-20 |
-| [`MG28`](data/shorts/tracey-ullman/MG28.json) | 1988-05-10 | 1988-05-08 |
-| [`MG29`](data/shorts/tracey-ullman/MG29.json) | 1988-05-03 | 1988-05-01 |
+| Record | Previous local date | TVDB and Wikisimpsons date | Resolved U.S. Fox date |
+| --- | --- | --- | --- |
+| [`MG09`](data/shorts/tracey-ullman/MG09.json) | 1987-09-20 | 1987-09-22 | 1987-09-27 |
+| [`MG16`](data/shorts/tracey-ullman/MG16.json) | 1987-12-12 | 1987-12-13 | 1987-12-13 |
+| [`MG17`](data/shorts/tracey-ullman/MG17.json) | 1987-12-19 | 1987-12-20 | 1987-12-20 |
+| [`MG28`](data/shorts/tracey-ullman/MG28.json) | 1988-05-10 | 1988-05-08 | 1988-05-08 |
+| [`MG29`](data/shorts/tracey-ullman/MG29.json) | 1988-05-03 | 1988-05-01 | 1988-05-01 |
 
-**Next step:** Check contemporary *Tracey Ullman Show* broadcast schedules or
-episode records before changing these dates. The conflicting sources and the
-current choice were previously documented in [SOURCES.md](SOURCES.md#short-film-sources).
+The contemporary Fox premiere listing supersedes the Ullman episode guide's
+September 22 entry for MG09. The listing places the season premiere on
+Sunday, September 27, 1987. [The Washington Post's Fox premiere listing](https://www.washingtonpost.com/archive/lifestyle/tv/1987/09/27/carsons-25th-anniversary-show-tv-made-movies/7f5d54a1-6df6-4ea3-a568-36042f86ce93/)
+
+The guide supports the adopted broadcast dates for MG16, MG17, MG28, and MG29
+in episodes 4W19, 4W21, 5W08, and 5W09, respectively. [Ullman episode guide](https://www.cs.cmu.edu/~aarong/from-andrew/fox/titles/tracey2.html)
 
 ### Alternate English titles
 
