@@ -547,15 +547,16 @@ def render_episode_guide(catalog):
                 details_id = f"{ident}-details"
                 rows.append(
                     f'<tr class="episode-row" id="{h(ident)}"><td>{h(overall)}</td><td>{episode_number}</td>'
-                    f'<th scope="row"><span class="episode-title-line"><button type="button" class="episode-toggle" aria-expanded="false" '
+                    f'<th scope="row"><button type="button" class="episode-toggle" aria-expanded="false" '
                     f'aria-controls="{h(details_id)}" {title_attributes(record)}>{h(title)}</button>'
-                    f'{availability_dots(record, "episodes")}</span></th><td>{date_html}</td>'
+                    f'</th><td class="availability-column">{availability_dots(record, "episodes")}</td><td>{date_html}</td>'
                     f'<td><code>{h(production)}</code></td><td class="row-arrow" aria-hidden="true">⌄</td></tr>'
                 )
-                rows.append(detail_row(record, "Episode", 6))
+                rows.append(detail_row(record, "Episode", 7))
             table = ('<div class="table-scroll"><table class="episode-table"><thead><tr>'
                      '<th scope="col" data-i18n="overall">Overall</th><th scope="col" data-i18n="number">No.</th>'
                      '<th scope="col" data-i18n="episode">Episode</th>'
+                     '<th scope="col" class="availability-column"><span class="sr-only" data-i18n="availability">Availability</span></th>'
                      '<th scope="col" data-i18n="premiereDate">Premiere date</th>'
                      '<th scope="col" data-i18n="productionCode">Production code</th>'
                      '<th scope="col"><span class="sr-only" data-i18n="details">Details</span></th>'
@@ -594,17 +595,18 @@ def render_episode_guide(catalog):
             code_html = f'<td>{codes_html or "—"}</td>' if show_code else ""
             details_id = f"{ident}-details"
             rows.append(f'<tr class="episode-row media-row" id="{h(ident)}">'
-                        f'<th scope="row"><span class="episode-title-line"><button type="button" class="episode-toggle" aria-expanded="false" '
+                        f'<th scope="row"><button type="button" class="episode-toggle" aria-expanded="false" '
                         f'aria-controls="{h(details_id)}" {title_attributes(record)}>{h(title)}</button>'
-                        f'{availability_dots(record, dataset)}</span></th>'
+                        f'</th><td class="availability-column">{availability_dots(record, dataset)}</td>'
                         f'<td>{date_html}</td>{code_html}<td class="row-arrow" aria-hidden="true">⌄</td></tr>')
-            rows.append(detail_row(record, kind, 4 if show_code else 3))
+            rows.append(detail_row(record, kind, 5 if show_code else 4))
         code_heading = '<th scope="col" data-i18n="productionCode">Production code</th>' if show_code else ""
         date_key = {"Release date": "releaseDate", "Original air date": "originalAirDate",
                     "First release": "firstRelease"}[date_heading]
         kind_key = {"Episode": "episode", "Film": "film", "Short": "short"}[kind]
         table = (f'<div class="table-scroll"><table class="media-table"><thead><tr>'
                  f'<th scope="col" data-i18n="{kind_key}">{kind}</th>'
+                 '<th scope="col" class="availability-column"><span class="sr-only" data-i18n="availability">Availability</span></th>'
                  f'<th scope="col" data-i18n="{date_key}">{date_heading}</th>{code_heading}'
                  f'<th scope="col"><span class="sr-only" data-i18n="details">Details</span></th></tr></thead>'
                  f'<tbody>{"".join(rows)}</tbody></table></div>') if rows else '<p class="empty" data-i18n="noRecords">No records yet.</p>'

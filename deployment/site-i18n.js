@@ -94,6 +94,7 @@
     originalAirDate: "Première diffusion",
     productionCode: "Code de production",
     details: "Détails",
+    availability: "Disponibilité",
     beyondEpisodes: "Au-delà des épisodes numérotés",
     disneyEpisodesIntro: "Épisodes de longue durée diffusés exclusivement sur Disney+, hors de la numérotation des saisons.",
     moviesIntro: "Longs métrages, y compris les sorties annoncées.",
@@ -184,6 +185,10 @@
 
   function applyLocale(locale) {
     document.documentElement.lang = locale;
+    for (const cell of document.querySelectorAll(".detail-row td[colspan]")) {
+      if (!cell.dataset.fullColspan) cell.dataset.fullColspan = cell.colSpan;
+      cell.colSpan = Number(cell.dataset.fullColspan) - (locale === "en" ? 1 : 0);
+    }
     const text = locale === "en" ? null : french;
     for (const element of document.querySelectorAll("[data-i18n]")) {
       const fallback = original(element, "text");

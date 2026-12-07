@@ -65,12 +65,17 @@ class BuildTests(unittest.TestCase):
             }},
         })
         episode_row = guide.split('id="s01e01"', 1)[1].split('</tr>', 1)[0]
+        self.assertIn('</button></th><td class="availability-column">', episode_row)
         self.assertIn('class="availability-dot" data-availability-locale="fr-FR" hidden>'
                       '<span class="sr-only" data-i18n="broadcastFrenchFrance">', episode_row)
         self.assertIn('class="availability-dot disney-audio" data-availability-locale="fr-CA" hidden>'
                       '<span class="sr-only" data-i18n="disneyAudioFrenchQuebec">', episode_row)
         self.assertNotIn('disneyAudioFrenchFrance', episode_row)
         self.assertIn('class="availability-legend" data-i18n-aria="availabilityLegend"', guide)
+        self.assertIn('<th scope="col" class="availability-column"><span class="sr-only" '
+                      'data-i18n="availability">Availability</span></th>', guide)
+        self.assertIn('id="s01e01-details" hidden><td colspan="7">', guide)
+        self.assertIn('id="sdpe01-details" hidden><td colspan="5">', guide)
         exclusive_row = guide.split('id="sdpe01"', 1)[1].split('</tr>', 1)[0]
         movie_row = guide.split('id="movie-2007"', 1)[1].split('</tr>', 1)[0]
         self.assertNotIn('availability-dots', exclusive_row)
