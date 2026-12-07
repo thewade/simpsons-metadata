@@ -330,15 +330,12 @@ class BuildTests(unittest.TestCase):
                 "MG29": "1988-05-01",
             }
             for record_id, record in ullman.items():
-                if record_id in fox_dates:
-                    date = fox_dates[record_id]
-                    self.assertEqual(record["original_air_date"], date)
-                    self.assertEqual(record["releases"], [
-                        {"language": "en-US", "date": date},
-                    ])
-                else:
-                    self.assertEqual(record["releases"],
-                                     [{"language": "en", "date": record["original_air_date"]}])
+                language = "en-US" if record_id in fox_dates else "en"
+                date = fox_dates.get(record_id, record["original_air_date"])
+                self.assertEqual(record["original_air_date"], date)
+                self.assertEqual(record["releases"], [
+                    {"language": language, "date": date, "country": "US", "network": "FOX"},
+                ])
             self.assertEqual(ullman["MG40"]["titles"]["en"], "Simpson Xmas")
             self.assertTrue(all(record["links"]["simpsonswiki"].startswith("https://simpsonswiki.com/wiki/")
                                 for record in ullman.values()))
