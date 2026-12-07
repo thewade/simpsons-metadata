@@ -65,13 +65,16 @@ class BuildTests(unittest.TestCase):
             }},
         })
         episode_row = guide.split('id="s01e01"', 1)[1].split('</tr>', 1)[0]
-        self.assertIn('data-availability-locale="fr-FR" data-i18n="broadcastFrenchFrance" hidden', episode_row)
-        self.assertIn('data-availability-locale="fr-CA" data-i18n="disneyAudioFrenchQuebec" hidden', episode_row)
+        self.assertIn('class="availability-dot" data-availability-locale="fr-FR" hidden>'
+                      '<span class="sr-only" data-i18n="broadcastFrenchFrance">', episode_row)
+        self.assertIn('class="availability-dot disney-audio" data-availability-locale="fr-CA" hidden>'
+                      '<span class="sr-only" data-i18n="disneyAudioFrenchQuebec">', episode_row)
         self.assertNotIn('disneyAudioFrenchFrance', episode_row)
+        self.assertIn('class="availability-legend" data-i18n-aria="availabilityLegend"', guide)
         exclusive_row = guide.split('id="sdpe01"', 1)[1].split('</tr>', 1)[0]
         movie_row = guide.split('id="movie-2007"', 1)[1].split('</tr>', 1)[0]
-        self.assertNotIn('availability-badge', exclusive_row)
-        self.assertNotIn('availability-badge', movie_row)
+        self.assertNotIn('availability-dots', exclusive_row)
+        self.assertNotIn('availability-dots', movie_row)
 
     def test_episode_guide_escapes_metadata_and_links_only_known_ids(self):
         guide = module.render_episode_guide({

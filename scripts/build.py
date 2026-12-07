@@ -364,9 +364,9 @@ def render_episode_guide(catalog):
                 f'data-title-fr-fr="{h(guide_title(titles, "fr-FR"))}" '
                 f'data-title-fr-ca="{h(guide_title(titles, "fr-CA"))}"')
 
-    def availability_badges(record, dataset):
-        """Show only recorded broadcasts and Disney+ audio for the selected French locale."""
-        badges = []
+    def availability_dots(record, dataset):
+        """Mark recorded broadcasts and Disney+ audio for the selected French locale."""
+        dots = []
         audio = record.get("streaming", {}).get("disney_plus", {}).get("audio_languages", [])
         for locale, suffix, region in (("fr-FR", "France", "France"),
                                        ("fr-CA", "Quebec", "Québec")):
@@ -377,12 +377,14 @@ def render_episode_guide(catalog):
                 for release in record.get("releases", [])
             )
             if broadcast:
-                badges.append(f'<span class="availability-badge" data-availability-locale="{locale}" '
-                              f'data-i18n="broadcastFrench{suffix}" hidden>French ({h(region)}) broadcast</span>')
+                dots.append(f'<span class="availability-dot" data-availability-locale="{locale}" hidden>'
+                            f'<span class="sr-only" data-i18n="broadcastFrench{suffix}">'
+                            f'French ({h(region)}) broadcast</span></span>')
             if locale in audio:
-                badges.append(f'<span class="availability-badge disney-audio" data-availability-locale="{locale}" '
-                              f'data-i18n="disneyAudioFrench{suffix}" hidden>Disney+ French ({h(region)}) audio</span>')
-        return f'<div class="availability-badges" hidden>{"".join(badges)}</div>' if badges else ""
+                dots.append(f'<span class="availability-dot disney-audio" data-availability-locale="{locale}" hidden>'
+                            f'<span class="sr-only" data-i18n="disneyAudioFrench{suffix}">'
+                            f'Disney+ French ({h(region)}) audio</span></span>')
+        return f'<span class="availability-dots" hidden>{"".join(dots)}</span>' if dots else ""
 
     def display_date(value):
         parsed = date.fromisoformat(value)
@@ -545,9 +547,9 @@ def render_episode_guide(catalog):
                 details_id = f"{ident}-details"
                 rows.append(
                     f'<tr class="episode-row" id="{h(ident)}"><td>{h(overall)}</td><td>{episode_number}</td>'
-                    f'<th scope="row"><button type="button" class="episode-toggle" aria-expanded="false" '
+                    f'<th scope="row"><span class="episode-title-line"><button type="button" class="episode-toggle" aria-expanded="false" '
                     f'aria-controls="{h(details_id)}" {title_attributes(record)}>{h(title)}</button>'
-                    f'{availability_badges(record, "episodes")}</th><td>{date_html}</td>'
+                    f'{availability_dots(record, "episodes")}</span></th><td>{date_html}</td>'
                     f'<td><code>{h(production)}</code></td><td class="row-arrow" aria-hidden="true">⌄</td></tr>'
                 )
                 rows.append(detail_row(record, "Episode", 6))
@@ -592,9 +594,9 @@ def render_episode_guide(catalog):
             code_html = f'<td>{codes_html or "—"}</td>' if show_code else ""
             details_id = f"{ident}-details"
             rows.append(f'<tr class="episode-row media-row" id="{h(ident)}">'
-                        f'<th scope="row"><button type="button" class="episode-toggle" aria-expanded="false" '
+                        f'<th scope="row"><span class="episode-title-line"><button type="button" class="episode-toggle" aria-expanded="false" '
                         f'aria-controls="{h(details_id)}" {title_attributes(record)}>{h(title)}</button>'
-                        f'{availability_badges(record, dataset)}</th>'
+                        f'{availability_dots(record, dataset)}</span></th>'
                         f'<td>{date_html}</td>{code_html}<td class="row-arrow" aria-hidden="true">⌄</td></tr>')
             rows.append(detail_row(record, kind, 4 if show_code else 3))
         code_heading = '<th scope="col" data-i18n="productionCode">Production code</th>' if show_code else ""

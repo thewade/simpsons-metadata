@@ -77,6 +77,9 @@
     downloadEpisodes: "Télécharger episodes.json ↗",
     jumpSeason: "Aller à une saison",
     guideNote: "<strong>À propos des liens :</strong> Les liens Disney+ sont créés à partir des identifiants enregistrés. Leur fonctionnement actuel n’a pas été revérifié et la disponibilité dépend de la région et de l’abonnement. Les dates prévues des films sont indiquées.",
+    availabilityLegend: "Disponibilité dans la langue sélectionnée",
+    broadcastLegend: "Diffusion à la télévision",
+    disneyAudioLegend: "Audio sur Disney+",
     guideNoScript: "Activez JavaScript pour développer les lignes. La <a href=\"/docs/\">référence de l’API</a> donne accès aux jeux de données JSON complets.",
     episodeCatalogue: "Catalogue des épisodes",
     seasonLabel: "Saison {number}",
@@ -215,12 +218,14 @@
       document.getElementById(button.getAttribute("aria-controls"))?.querySelector(".detail-top h4")
         ?.replaceChildren(document.createTextNode(title));
     }
-    for (const badge of document.querySelectorAll("[data-availability-locale]")) {
-      badge.hidden = badge.dataset.availabilityLocale !== locale;
+    for (const dot of document.querySelectorAll("[data-availability-locale]")) {
+      dot.hidden = dot.dataset.availabilityLocale !== locale;
     }
-    for (const badges of document.querySelectorAll(".availability-badges")) {
-      badges.hidden = !badges.querySelector("[data-availability-locale]:not([hidden])");
+    for (const dots of document.querySelectorAll(".availability-dots")) {
+      dots.hidden = !dots.querySelector("[data-availability-locale]:not([hidden])");
     }
+    const legend = document.querySelector(".availability-legend");
+    if (legend) legend.hidden = locale === "en";
     for (const field of document.querySelectorAll("[data-english-title]")) {
       field.hidden = locale === "en";
     }
