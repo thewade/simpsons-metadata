@@ -2,8 +2,8 @@
 
 Record conflicts found during source review here, including unresolved leads and
 the evidence needed to settle them. A difference between sources does not by
-itself establish which value should be published. Entries below were checked
-on 2026-11-30; they remain open unless marked resolved.
+itself establish which value should be published. Unless individually dated,
+entries below were checked on 2026-11-30; they remain open unless marked resolved.
 
 ## TVDB season 0 review
 
@@ -181,3 +181,44 @@ These 29 local titles differ from their TVDB pages while the season position and
 | [`s35e03`](data/episodes/s35e03.json) | McMansion and Wife | [McMansion & Wife](https://thetvdb.com/series/the-simpsons/episodes/10068302) |
 
 **Next step:** Check original credits or broadcaster material before changing a title. Differences in punctuation, expanded subtitles, and part labels may be intentional display choices.
+
+## CRTC Télétoon French log date conflicts (open, checked 2026-12-12)
+
+The [CRTC television program logs catalogue](https://open.canada.ca/data/en/dataset/800106c1-0b08-401e-8be2-ac45d62e662e)
+contains the `TLTOON` French feed. Local extraction and source-row references are
+documented in [SOURCES.md](SOURCES.md#crtc-teletoon-french-program-logs-checked-2026-12-12).
+
+### `s32e16` Québec date
+
+- **Record:** [`s32e16`](data/episodes/s32e16.json).
+- **Competing values:** The current `fr-CA` release is `2022-06-09`. The [2022-02 CRTC ZIP](https://applications.crtc.gc.ca/OpenData/Television%20Logs/STAR2/2022/2022-02.zip) contains `2022-02/TLTOON_202202_123506568.log`, row 23687: a `PFS` program starting `2022-02-24 21:00` with the exact Québec title `Le moron de Noël`. Row 23709 continues it (`SEG`), row 23806 logs a 23:29 replay, and row 24493 logs a February 25 replay.
+- **Interpretation:** The title match supports an earlier Télétoon airing than the recorded date. The June date may describe a repeat or a source-list error; that is not yet verified.
+- **Next step:** Check an independent archived Télétoon schedule or contemporaneous listing for February 24 and June 9. If the February airing is confirmed, change the `fr-CA` date to `2022-02-24` and record the June airing separately only if its meaning is established.
+
+### `s29e16` and `s29e17` numeric labels
+
+- **Records:** [`s29e16`](data/episodes/s29e16.json) and [`s29e17`](data/episodes/s29e17.json).
+- **Competing values:** The API has `fr-CA` dates `2019-03-07` and `2019-03-14`, respectively. The [2019-02 CRTC ZIP](https://applications.crtc.gc.ca/OpenData/Television%20Logs/STAR2/2019/2019-02.zip) lists `Les Simpson - 634` at `2019-02-28 20:59:58` in `2019-02/TLTOON_201902_180920491.log`, row 25407. The [2019-03 ZIP](https://applications.crtc.gc.ca/OpenData/Television%20Logs/STAR2/2019/2019-03.zip) lists `Les Simpson - 635` at `2019-03-07 21:00:03` in `2019-03/TLTOON_201903_221113324.log`, row 6032.
+- **Uncertainty:** The labels resemble canonical overall numbers 634 and 635, but older CRTC `EPS#` labels demonstrably shift relative to aired order. These rows lack episode titles, so they do not independently establish which episodes aired.
+- **Next step:** Find a title-bearing contemporaneous schedule, episode description, or subsequent log link that ties the February 28 and March 7 entries to specific episodes before proposing date changes.
+
+### Québec title variants in Télétoon logs
+
+The following title differences were checked on 2026-12-12. Each CRTC row is a
+program entry on the French `TLTOON` feed, and the linked episode guide or
+platform page supports the episode identity. A schedule title can differ from
+an on-screen or distributor title, so these are proposed reviews rather than
+automatic replacements.
+
+| Record | Current `fr-CA` title | Logged Télétoon title and source | Identity cross-check |
+| --- | --- | --- | --- |
+| [`s22e10`](data/episodes/s22e10.json) | Maman et ces amis passe une belle journée | Je voudrais revoir les mères; [2018-05 CSV](https://applications.crtc.gc.ca/OpenData/Television%20Logs/BroadcastLogs_2018_Q2_M5.CSV), row 6351853 | [Episode page](https://fr.wikipedia.org/wiki/Faux_Amis_%28Les_Simpson%29) |
+| [`s21e15`](data/episodes/s21e15.json) | Besame pas trop | En présence de mon avocate; [2018-04 CSV](https://applications.crtc.gc.ca/OpenData/Television%20Logs/BroadcastLogs_2018_Q2_M4.CSV), row 6052989 | [Episode page](https://simpsons.fandom.com/fr/wiki/Baiser_vol%C3%A9) |
+| [`s15e10`](data/episodes/s15e10.json) | Le roman-savon de Marge | La nouille et la baleine; [2017-11 CSV](https://applications.crtc.gc.ca/OpenData/Television%20Logs/BroadcastLogs_2017_Q4_M11.CSV), row 6182072 | [Episode guide](https://fr-academic.com/dic.nsf/frwiki/1651604/1499803) |
+| [`s13e18`](data/episodes/s13e18.json) | Su-Père Choqué | Je suis furieux... jaune; [2017-10 CSV](https://applications.crtc.gc.ca/OpenData/Television%20Logs/BroadcastLogs_2017_Q4_M10.CSV), row 6336276 | [Episode guide](https://fr-academic.com/dic.nsf/frwiki/1288708/) |
+| [`s14e17`](data/episodes/s14e17.json) | Le cœur brisé d'Homer | L'idiot du village; [2017-11 CSV](https://applications.crtc.gc.ca/OpenData/Television%20Logs/BroadcastLogs_2017_Q4_M11.CSV), row 6171294 | [Apple TV episode page](https://tv.apple.com/ca/episode/lidiot-du-village/umc.cmc.6818s7htcwaiw2czujroi884v) |
+
+**Next step:** Check a Québec title card, broadcaster episode listing, or
+distributor record for each title. Keep the logged wording as a broadcast
+variant if the canonical title has separate support; correct `titles.fr-CA`
+where the current wording cannot be verified.

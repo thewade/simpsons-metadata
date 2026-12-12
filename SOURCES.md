@@ -253,7 +253,7 @@ before adding `network`:
 | --- | --- | --- |
 | 1 | Super Écran from 1991-02-15 | 13 undated releases |
 | 2–12 | TQS | 256 undated releases |
-| 13–35 | Télétoon, September 2004–September 2025 | 341 dated and 158 undated releases |
+| 13–35 | Télétoon, September 2004–September 2025 | 343 dated and 156 undated releases |
 | 36 onward | Noovo from 2026-09-09 | Eight dated releases in season 36 |
 
 The season 36 change is supported by [Bell Media's 2026 announcement](https://www.bellmedia.ca/fr/salle-de-presse/presse/bell-media-et-disney-annoncent-un-nouvel-accord-pour-la-diffusion-et-le-doublage-des-simpson-au-quebec-2/).
@@ -275,6 +275,33 @@ without a dated Québec release, an undated `{"language": "fr-CA", "country":
 above, while its premiere date remains unknown. Existing dated Québec entries
 and their networks were preserved. The undated entries can be completed when
 episode-level premiere evidence is found.
+
+#### CRTC Télétoon French program logs (checked 2026-12-12)
+
+The [CRTC Open Government television program logs](https://open.canada.ca/data/en/dataset/800106c1-0b08-401e-8be2-ac45d62e662e)
+were downloaded to `../../data/crtc-television-logs/`. The reference table maps
+the French Télétoon feed `TLTOON` to legacy `LogServiceID` 3702. The local
+`derived/teletoon_fr_program_rows.csv` retains source paths, row numbers, program
+classes, dates, times, and subtitles. `derived/teletoon_fr_airings.csv` groups
+the program segments into logged airings. Legacy `LogEntryDate`, rather than
+the monthly batch `LogDate`, gives the broadcast day. In STAR2 files, `PGR`
+identifies a program and `PFS`/`SEG` identify its segments; promotions are
+excluded. A log's first observed airing is not necessarily an episode's
+premiere, especially before the archive's September 2014 starting point.
+
+Two missing `fr-CA` dates were added from title-identified, full program rows:
+
+| Record | Date and time on TLTOON | Source entry |
+| --- | --- | --- |
+| [`s35e06`](data/episodes/s35e06.json) | 2024-11-14, 21:00, `Espions en herbe` | [2024-11 ZIP](https://applications.crtc.gc.ca/OpenData/Television%20Logs/STAR2/2024/2024-11.zip), `2024-11/TLTOON_202411_19143039.log`, row 15457 |
+| [`s35e10`](data/episodes/s35e10.json) | 2024-12-05, 21:00, `Triche, mais triche égal` | [2024-12 ZIP](https://applications.crtc.gc.ca/OpenData/Television%20Logs/STAR2/2024/2024-12.zip), `2024-12/TLTOON_202412_165926862.log`, row 5058 |
+
+The CRTC's episode-number labels do not consistently equal this API's aired-order
+`overall_number`. For example, `EPS# 597` is logged on 2016-09-08, the known
+Québec date for `s27e01` (overall 575), before `s28e01` (overall 597) was
+released in the US. Do not use numeric-only matches to change episode dates.
+See [DISCREPANCIES.md](DISCREPANCIES.md) for title-identified and numeric-only
+date conflicts left open for review.
 
 ### US premiere networks
 
