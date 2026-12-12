@@ -191,6 +191,67 @@ the second parts to be matched by production code and episode number. Where the
 two sources disagree, the source-specific dates and links above document the
 choice. The MediaWiki importer will continue to report those discrepancies.
 
+### INAthèque France television catalogue (checked 2026-12-12)
+
+The [INA TV–Radio catalogue](https://catalogue.ina.fr/) provides episode-level
+notices with the broadcast title, channel, local date and time, and broadcast
+status where available. Search both **TV Nationale** and **TV Satellite & TNT**.
+Use the episode title or search for `Simpson` on a specific broadcast date.
+The catalogue supports shareable results URLs. Store the verified individual
+notice URL in `links.ina` after matching the series and episode, using the
+synopsis or original title when available. Check the broadcast status before
+using a date as a premiere. A repeat can confirm a broadcast and its title on
+that date while leaving the premiere open.
+
+| Record | France broadcast evidence | INA notice |
+| --- | --- | --- |
+| [s17e03](data/episodes/s17e03.json) | Serial piégeurs, Canal+, 2006-09-24 at 17:21:11, encrypted first broadcast | [3181255.001](https://catalogue.ina.fr/doc/TV-RADIO/TV_3181255.001/serial-piegeurs) |
+| [s22e07](data/episodes/s22e07.json) | Combien pour cet oiseau dans la vitrine ?, Canal+, 2011-12-22 at 12:21:21, first broadcast | [4616903.001](https://catalogue.ina.fr/doc/TV-RADIO/TV_4616903.001/combien-pour-cet-oiseau-dans-la-vitrine) |
+| [s25e15](data/episodes/s25e15.json) | La guerre de l'art, W9, 2018-03-31 at 20:15:23, marked as a repeat. See the [premiere discrepancy](DISCREPANCIES.md#s25e15-france-premiere). | [717106.015](https://catalogue.ina.fr/doc/TV-RADIO/SA_717106.015/la-guerre-de-l-art) |
+
+The TV–Radio searches did not locate a matching notice for
+[s33e21](data/episodes/s33e21.json). Its recorded France date refers to Disney+
+availability, which requires platform evidence. The
+[Satellite & TNT search for 2022-10-05](https://catalogue.ina.fr/docListe/TV-RADIO/?base_label=TVSAT&itoustext=Simpson&datdif=05%2F10%2F2022&sujets_filter=0&nbLignes=50&bool_operator=AND)
+returned other episodes.
+
+#### Catalogue-wide episode audit
+
+`scripts/audit_ina.py` searches both TV collections for `Simpson` by broadcast
+date, splitting any window that exceeds the catalogue's 500-row limit. It keeps
+episode notices from the series collection and matches normalized France French
+or English titles, including bilingual notice titles. Duplicate or conflicting
+title matches and notices that appear to predate the original English release
+stay unassigned. This is a title-based audit. Generic collection listings,
+unrecognized title variants, and records outside the public results still need
+episode-level research.
+
+```sh
+python3 scripts/audit_ina.py --end 2026-12-12 --cache dist/ina-cache \
+  --output dist/ina-audit --verify-status
+```
+
+`episodes.csv` compares the earliest matched television airing with the API's
+recorded France television date, when available. It includes Disney+ dates for
+reference and keeps the original INA dates alongside civil dates in
+`broadcasts.csv` for slots past midnight. `broadcasts.csv` preserves direct
+notice URLs for repeats, same-day airings, and unresolved title matches.
+`--verify-status` reads the labels on same-day and earlier candidate notices.
+An earlier match or a same-day repeat label merits review. A later airing
+alone gives no evidence against the recorded date. The reports are local
+research outputs, and the audit does not edit episode records.
+
+The 2026-12-12 run compared 822 episode records and matched 633 to 34,072
+broadcast notices. Matched broadcasts ran from
+[1995-01-07 on Canal+](https://catalogue.ina.fr/doc/TV-RADIO/TV_2536.001/mon-pote-l-elephant)
+through [2022-12-31 on Série Club](https://catalogue.ina.fr/doc/TV-RADIO/SA_1220934.030/noel-mortel).
+It found 255 episodes with a first-broadcast label on the recorded date, 210
+with a repeat label on that date, 14 with an earlier television airing, and
+153 with later airings only. One matched record lacked a France date. The
+remaining 189 had no accepted episode match. See the
+[date audit entries](DISCREPANCIES.md#inathèque-catalogue-wide-date-audit-checked-2026-12-12)
+for the individual conflicts.
+
 ### French Wikipedia production code audit
 
 On 2026-11-02, the 17 `production_code_disagreement` entries in the cached
