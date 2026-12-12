@@ -472,3 +472,27 @@ slug without a production code. Its December 22, 2025 release date comes from
 that article. The repository owner supplied its French-language display title
 and Disney+ content ID along with those of 12 shorts on November 1, 2026; see
 [DISNEY_PLUS_IDS.md](DISNEY_PLUS_IDS.md).
+
+## France French title and release audit (2026-12-12)
+
+The audit covered 816 numbered episodes and six full-length Disney+
+exclusives. The title comparison used the saved
+[French Wikipedia list revision](https://fr.wikipedia.org/w/index.php?oldid=240864494),
+Simpsons Park's individual pages, the saved INAthèque notices, and the
+`streaming.disney_plus.titles.fr-FR` observations already stored on the records.
+It used the overall episode number for the Wikipedia list and the verified
+episode links for Simpsons Park. The Disney+ observations are catalog
+snapshots and supply no France premiere dates.
+
+French Wikipedia date evidence comes from the cached episode infobox revisions.
+Simpsons Park exposes France television and Disney+ under separate flags on
+its episode pages. All 798 linked pages were fetched, including the two pages
+for the first Disney+ exclusive. The existing INA audit matched notices by
+title and supplies the civil broadcast date, channel, notice URL, and
+first-broadcast or repeat status where available. A title match is an identity
+lead for individual notice review.
+
+The local comparison is in `dist/fr-fr-audit/episodes.csv`, with weekday
+counts, date ranges, and reversal counts in `dist/fr-fr-audit/cadence.csv`.
+Open findings, thresholds, and source links are in the
+[France French episode audit](DISCREPANCIES.md#france-french-episode-audit-checked-2026-12-12).
