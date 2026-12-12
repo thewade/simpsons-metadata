@@ -222,3 +222,115 @@ automatic replacements.
 distributor record for each title. Keep the logged wording as a broadcast
 variant if the canonical title has separate support; correct `titles.fr-CA`
 where the current wording cannot be verified.
+
+## Simpsons Park episode guide cross-check (2026-12-12)
+
+### Production code for The War of Art (resolved 2026-12-12)
+
+- **Record:** [`s25e15`](data/episodes/s25e15.json) uses `SABF10`, also listed by [Wikisimpsons](https://simpsonswiki.com/wiki/The_War_of_Art). The [Simpsons Park guide](https://simpsonspark.com/guide-des-episodes#25) lists `SABF25` for [the same episode](https://simpsonspark.com/episodes/the-war-of-art). Both listings identify it by title, overall number 545 and US air date 2014-03-23.
+- **Decision:** Retain `SABF10`. The maintainer verified the production code directly on the episode's end card on 2026-12-12.
+
+### Season 36 numbering and Disney+ release grouping
+
+The [Simpsons Park season 36 guide](https://simpsonspark.com/guide-des-episodes#36) includes the Disney+ releases in the season sequence. The API uses the [existing FOX aired-order and Disney+ grouping decision](#numbering-of-disney-episodes-resolved-2026-11-30). The guide and API agree on the production codes and overall numbers for these rows.
+
+| API record | Simpsons Park position |
+| --- | --- |
+| [`s36e10`](data/episodes/s36e10.json) | [`s36e12`](https://simpsonspark.com/episodes/l-homme-qui-volait-trop) |
+| [`s36e11`](data/episodes/s36e11.json) | [`s36e13`](https://simpsonspark.com/episodes/l-pisode-de-la-bouteille) |
+| [`s36e12`](data/episodes/s36e12.json) | [`s36e15`](https://simpsonspark.com/episodes/les-flandshees-d-innersimpson) |
+| [`s36e13`](data/episodes/s36e13.json) | [`s36e16`](https://simpsonspark.com/episodes/le-dernier-enfler) |
+| [`s36e14`](data/episodes/s36e14.json) | [`s36e17`](https://simpsonspark.com/episodes/p-s-je-te-dteste) |
+| [`s36e15`](data/episodes/s36e15.json) | [`s36e19`](https://simpsonspark.com/episodes/la-ligue-abe-de-leur-moe) |
+| [`s36e16`](data/episodes/s36e16.json) | [`s36e20`](https://simpsonspark.com/episodes/ragot-de-mensonges) |
+| [`s36e17`](data/episodes/s36e17.json) | [`s36e21`](https://simpsonspark.com/episodes/coeur-plein-piscine-vide) |
+| [`s36e18`](data/episodes/s36e18.json) | [`s36e22`](https://simpsonspark.com/episodes/des-choses-tranges) |
+| [`sdpe01`](data/disney-plus-episodes/sdpe01.json) | [`s36e10`](https://simpsonspark.com/episodes/un-nol-sous-hypnose-partie-1) |
+| [`sdpe01`](data/disney-plus-episodes/sdpe01.json) | [`s36e11`](https://simpsonspark.com/episodes/un-nol-sous-hypnose-partie-2) |
+| [`sdpe02`](data/disney-plus-episodes/sdpe02.json) | [`s36e14`](https://simpsonspark.com/episodes/past-furious) |
+| [`sdpe03`](data/disney-plus-episodes/sdpe03.json) | [`s36e18`](https://simpsonspark.com/episodes/plante-jaune) |
+
+**Next step:** On the next guide refresh, match these entries by production code and verify the original platform against the FOX and Disney+ listings before treating any guide row as a FOX broadcast.
+
+### English and France French title differences
+
+The Simpsons Park values below are from the [episode guide](https://simpsonspark.com/guide-des-episodes). Individual episode pages are linked for identity. The four consecutive English mismatches at `s35e15`–`s35e18` appear shifted by one entry. Their French titles, production codes and US dates agree with the API.
+
+| Record | Language | API title | Simpsons Park guide title |
+| --- | --- | --- | --- |
+| [`s01e06`](data/episodes/s01e06.json) | `fr-FR` | Ste Lisa Blues | [St Lisa Blues](https://simpsonspark.com/episodes/st-lisa-blues) |
+| [`s02e02`](data/episodes/s02e02.json) | `fr-FR` | Simpson et Delila | [Simpson et Dalila](https://simpsonspark.com/episodes/simpson-et-dalila) |
+| [`s02e03`](data/episodes/s02e03.json) | `fr-FR` | Simpson Horror Show | [Simpson's Horror Show](https://simpsonspark.com/episodes/simpson-s-horror-show) |
+| [`s02e13`](data/episodes/s02e13.json) | `en` | Homer vs. Lisa and the 8th Commandment | [Homer vs. Lisa and the Eighth Commandment](https://simpsonspark.com/episodes/tu_ne_deroberas_point) |
+| [`s03e07`](data/episodes/s03e07.json) | `fr-FR` | Simpson Horror Show II | [Les Simpson Spécial Halloween II](https://simpsonspark.com/episodes/les-simpson-spcial-halloween-ii) |
+| [`s04e08`](data/episodes/s04e08.json) | `en` | New Kid on the Block | [The New Kid on the Block](https://simpsonspark.com/episodes/la-plus-belle-du-quartier) |
+| [`s05e10`](data/episodes/s05e10.json) | `en` | $pringfield | [$pringfield (or, How I Learned to Stop Worrying and Love Legalized Gambling)](https://simpsonspark.com/episodes/l_enfer_du_jeu_s5) |
+| [`s06e10`](data/episodes/s06e10.json) | `en` | Grampa vs. Sexual Inadequacy | [Grandpa vs. Sexual Inadequacy](https://simpsonspark.com/episodes/la_potion_magique) |
+| [`s06e25`](data/episodes/s06e25.json) | `en` | Who Shot Mr. Burns? Part 1 | [Who Shot Mr. Burns? (1)](https://simpsonspark.com/episodes/qui_a_tire_sur_mr_burns_partie_1) |
+| [`s06e25`](data/episodes/s06e25.json) | `fr-FR` | Qui a tiré sur M. Burns ? (Partie 1) | [Qui a tiré sur Mr Burns ? (Partie 1)](https://simpsonspark.com/episodes/qui_a_tire_sur_mr_burns_partie_1) |
+| [`s07e01`](data/episodes/s07e01.json) | `en` | Who Shot Mr. Burns? Part 2 | [Who Shot Mr. Burns? (2)](https://simpsonspark.com/episodes/qui_a_tire_sur_mr_burns_partie_2) |
+| [`s07e01`](data/episodes/s07e01.json) | `fr-FR` | Qui a tiré sur M. Burns ? (Partie 2) | [Qui a tiré sur Mr Burns ? (Partie 2)](https://simpsonspark.com/episodes/qui_a_tire_sur_mr_burns_partie_2) |
+| [`s07e06`](data/episodes/s07e06.json) | `fr-FR` | Simpson Horror Show VI | [Les Simpson Spécial Halloween VI](https://simpsonspark.com/episodes/les_simpson_special_halloween_vi) |
+| [`s07e10`](data/episodes/s07e10.json) | `fr-FR` | 138e épisode, du jamais vu ! | [138ème épisode, du jamais vu !](https://simpsonspark.com/episodes/138eme_episode_du_jamais_vu) |
+| [`s07e21`](data/episodes/s07e21.json) | `fr-FR` | 22 courts-métrages sur Springfield | [Vingt deux courts métrages sur Springfield](https://simpsonspark.com/episodes/vingt_deux_courts_metrages_sur_springfield) |
+| [`s07e22`](data/episodes/s07e22.json) | `en` | Raging Abe Simpson and His Grumbling Grandson | [Raging Abe Simpson and His Grumbling Grandson in "The Curse of the Flying Hellfish"](https://simpsonspark.com/episodes/grand_pere_simpson_et_le_tresor_maudit) |
+| [`s08e01`](data/episodes/s08e01.json) | `fr-FR` | Simpson Horror Show VII | [The Simpson Horror Show VII](https://simpsonspark.com/episodes/the_simpson_horror_show_vii) |
+| [`s08e04`](data/episodes/s08e04.json) | `fr-FR` | Le Fils indigne de M. Burns | [Le fils indigne de Mr Burns](https://simpsonspark.com/episodes/le_fils_indigne_de_mr_burns) |
+| [`s08e09`](data/episodes/s08e09.json) | `en` | El Viaje Misterioso de Nuestro Jomer | [El Viaje de Nuestro Jomer (The Mysterious Voyage of Homer)](https://simpsonspark.com/episodes/le_mysterieux_voyage_d_homer) |
+| [`s08e21`](data/episodes/s08e21.json) | `en` | The Old Man and the Lisa | [The Old Man and Lisa](https://simpsonspark.com/episodes/le_vieil_homme_et_lisa) |
+| [`s09e04`](data/episodes/s09e04.json) | `fr-FR` | Simpson Horror Show VIII | [Spécial Halloween VIII](https://simpsonspark.com/episodes/special_halloween_viii) |
+| [`s09e10`](data/episodes/s09e10.json) | `fr-FR` | Un Noël d'enfer | [Noël d'enfer](https://simpsonspark.com/episodes/noel_d_enfer) |
+| [`s09e15`](data/episodes/s09e15.json) | `en` | The Last Temptation of Krust | [The Last Temptation of Krusty](https://simpsonspark.com/episodes/la_derniere_tentation_de_krusty) |
+| [`s10e15`](data/episodes/s10e15.json) | `fr-FR` | La Femme au volant | [Une femme au volant](https://simpsonspark.com/episodes/une-femme-au-volant) |
+| [`s10e23`](data/episodes/s10e23.json) | `en` | Thirty Minutes over Tokyo | [30 Minutes Over Tokyo](https://simpsonspark.com/episodes/le-pire-du-soleil-levant) |
+| [`s11e03`](data/episodes/s11e03.json) | `fr-FR` | La Critique du lard | [La critique de lard](https://simpsonspark.com/episodes/la-critique-de-lard) |
+| [`s12e16`](data/episodes/s12e16.json) | `en` | Bye Bye Nerdie | [Bye Bye Nerdy](https://simpsonspark.com/episodes/la-brute-et-les-surdous) |
+| [`s12e17`](data/episodes/s12e17.json) | `en` | Simpson Safari | [Simpsons Safari](https://simpsonspark.com/episodes/le-safari-des-simpson) |
+| [`s13e04`](data/episodes/s13e04.json) | `en` | A Hunka Hunka Burns in Love | [Hunka Hunka Burns in Love](https://simpsonspark.com/episodes/aphrodite-burns) |
+| [`s13e21`](data/episodes/s13e21.json) | `en` | The Frying Game | [Frying Game](https://simpsonspark.com/episodes/une-chaise-pour-deux) |
+| [`s14e03`](data/episodes/s14e03.json) | `en` | Bart vs. Lisa vs. the Third Grade | [Bart vs. Lisa vs. 3rd Grade](https://simpsonspark.com/episodes/frre-et-soeur-ennemis) |
+| [`s14e07`](data/episodes/s14e07.json) | `en` | Special Edna | [Special Edna (a.k.a. Love and Marking)](https://simpsonspark.com/episodes/pour-l-amour-d-edna) |
+| [`s14e09`](data/episodes/s14e09.json) | `en` | Strong Arms of the Ma | [The Strong Arms of the Ma](https://simpsonspark.com/episodes/les-muscles-de-marge) |
+| [`s15e06`](data/episodes/s15e06.json) | `en` | Today I Am a Clown | [Today I Am a Klown](https://simpsonspark.com/episodes/enfin_clown) |
+| [`s15e09`](data/episodes/s15e09.json) | `fr-FR` | Robotflop | [Roboflop](https://simpsonspark.com/episodes/roboflop) |
+| [`s15e16`](data/episodes/s15e16.json) | `en` | The Wandering Juvie | [Wandering Juvie](https://simpsonspark.com/episodes/fugue_pour_menottes_a_4_mains) |
+| [`s15e16`](data/episodes/s15e16.json) | `fr-FR` | Fugue pour menottes à quatre mains | [Fugue pour menottes à 4 mains](https://simpsonspark.com/episodes/fugue_pour_menottes_a_4_mains) |
+| [`s15e19`](data/episodes/s15e19.json) | `fr-FR` | Tartman, le vengeur masqué | [Tarteman, le vengeur masqué](https://simpsonspark.com/episodes/tarteman_le_vengeur_masque) |
+| [`s16e21`](data/episodes/s16e21.json) | `en` | The Father, the Son, and the Holy Guest Star | [Father, Son and Holy Guest-Star](https://simpsonspark.com/episodes/le_pere_le_fils_et_le_saint_d_esprit) |
+| [`s17e03`](data/episodes/s17e03.json) | `en` | Milhouse of Sand and Fog | [Millhouse Of Sand And Fog](https://simpsonspark.com/episodes/serial_piegeurs) |
+| [`s17e18`](data/episodes/s17e18.json) | `fr-FR` | Histoires d'eau | [Histoire d'eau](https://simpsonspark.com/episodes/histoire_d_eau) |
+| [`s18e09`](data/episodes/s18e09.json) | `en` | Kill Gil, Volumes I & II | [Kill Gil (Parts I & II)](https://simpsonspark.com/episodes/kill_gil_volumes_1_et_2) |
+| [`s18e09`](data/episodes/s18e09.json) | `fr-FR` | Kill Gill, volumes 1 et 2 | [Kill Gil, Volumes 1 et 2](https://simpsonspark.com/episodes/kill_gil_volumes_1_et_2) |
+| [`s18e13`](data/episodes/s18e13.json) | `fr-FR` | Tous les huit ans | [Tous les 8 ans](https://simpsonspark.com/episodes/tous_les_huit_ans) |
+| [`s18e22`](data/episodes/s18e22.json) | `fr-FR` | Infos sans gros mot | [Info sans gros mots](https://simpsonspark.com/episodes/info_sans_gros_mots) |
+| [`s21e16`](data/episodes/s21e16.json) | `en` | The Greatest Story Ever D'ohed | [The Greatest Story Ever Doh'd](https://simpsonspark.com/episodes/la_plus_grande_hisoire_jamais_ratee) |
+| [`s25e03`](data/episodes/s25e03.json) | `fr-FR` | Quatre regrets et un enterrement | [4 regrets et un enterrement](https://simpsonspark.com/episodes/four-regrettings-and-a-funeral) |
+| [`s25e21`](data/episodes/s25e21.json) | `fr-FR` | La Fête de quartier / Pay Pal | [Pay Pal](https://simpsonspark.com/episodes/pay-pal) |
+| [`s28e12`](data/episodes/s28e12.json) | `en` | The Great Phatsby: Part One | [The Great Phatsby, Part One (60 min)](https://simpsonspark.com/episodes/phatsby-le-magnifique-1-2) |
+| [`s28e19`](data/episodes/s28e19.json) | `en` | The Caper Chase | [Caper Chase](https://simpsonspark.com/episodes/the-caper-chase) |
+| [`s28e21`](data/episodes/s28e21.json) | `fr-FR` | Le Blues de Moho | [Moho House](https://simpsonspark.com/episodes/moho-house) |
+| [`s28e22`](data/episodes/s28e22.json) | `fr-FR` | Une ville de chiens | [Dogtown](https://simpsonspark.com/episodes/dogtown) |
+| [`s30e10`](data/episodes/s30e10.json) | `fr-FR` | C'est la trentième saison ! | [C'est la 30ème saison](https://simpsonspark.com/episodes/c-est-la-30e-saison) |
+| [`s31e19`](data/episodes/s31e19.json) | `fr-FR` | Prêtres en guerre | [Prêtres en guerre - Première partie](https://simpsonspark.com/episodes/prtres-en-guerre-premire-partie) |
+| [`s31e20`](data/episodes/s31e20.json) | `en` | Warrin' Priests Part Two | [Warrin' Priests Part 2](https://simpsonspark.com/episodes/prtres-en-guerre-deuxime-partie) |
+| [`s31e20`](data/episodes/s31e20.json) | `fr-FR` | Prêtres en guerre (Partie 2) | [Prêtres en guerre - Deuxième partie](https://simpsonspark.com/episodes/prtres-en-guerre-deuxime-partie) |
+| [`s33e06`](data/episodes/s33e06.json) | `en` | A Serious Flanders (Part One) | [A Serious Flanders (1)](https://simpsonspark.com/episodes/a-serious-flanders%C2%A0-part-1) |
+| [`s33e07`](data/episodes/s33e07.json) | `en` | A Serious Flanders (Part Two) | [A Serious Flanders (2)](https://simpsonspark.com/episodes/a-serious-flanders%C2%A0-parts-2) |
+| [`s35e02`](data/episodes/s35e02.json) | `en` | A Mid-Childhood Night's Dream | [A Mid-Childhood's Night Dream](https://simpsonspark.com/episodes/songe-d-une-nuit-d-enfance) |
+| [`s35e15`](data/episodes/s35e15.json) | `en` | Cremains of the Day | [The Yellow Lotus](https://simpsonspark.com/episodes/jour-de-crmation) |
+| [`s35e16`](data/episodes/s35e16.json) | `en` | The Tell-Tale Pants | [Cremains of the Day](https://simpsonspark.com/episodes/la-culotte-rvlatrice) |
+| [`s35e17`](data/episodes/s35e17.json) | `en` | The Tipping Point | [The Tell-Tale Pants](https://simpsonspark.com/episodes/le-problme-des-pourboires) |
+| [`s35e18`](data/episodes/s35e18.json) | `en` | Bart's Brain | [The Tipping Point](https://simpsonspark.com/episodes/le-cerveau-de-bart) |
+| [`sdpe01`](data/disney-plus-episodes/sdpe01.json) | `en` | O C'mon All Ye Faithful | [O C'mon All Ye Faithful (Part 1)](https://simpsonspark.com/episodes/un-nol-sous-hypnose-partie-1) |
+| [`sdpe01`](data/disney-plus-episodes/sdpe01.json) | `fr-FR` | Un Noël sous hypnose | [Un Noël sous hypnose (Partie 1)](https://simpsonspark.com/episodes/un-nol-sous-hypnose-partie-1) |
+| [`sdpe01`](data/disney-plus-episodes/sdpe01.json) | `en` | O C'mon All Ye Faithful | [O C'mon All Ye Faithful (Part 2)](https://simpsonspark.com/episodes/un-nol-sous-hypnose-partie-2) |
+| [`sdpe01`](data/disney-plus-episodes/sdpe01.json) | `fr-FR` | Un Noël sous hypnose | [Un Noël sous hypnose (Partie 2)](https://simpsonspark.com/episodes/un-nol-sous-hypnose-partie-2) |
+| [`sdpe03`](data/disney-plus-episodes/sdpe03.json) | `fr-FR` | Yellow Planet | [Planète jaune](https://simpsonspark.com/episodes/plante-jaune) |
+
+**Next step:** Compare wording with original title cards or broadcaster and distributor listings in the relevant market. For the four season 35 rows, compare the [English season 35 episode table](https://en.wikipedia.org/wiki/The_Simpsons_season_35) and each episode page before adopting any English title from the guide.
+
+### Guide coverage gap
+
+The API records `s37e09`–`s37e15`, `s38e01`–`s38e15`, and `sdpe04`–`sdpe06` have no verified match. The [season 37 listing](https://simpsonspark.com/episodes-de-la-saison-37) ends at episode 8, and the [season 38 listing](https://simpsonspark.com/episodes-de-la-saison-38) has no episode rows. The [main guide](https://simpsonspark.com/guide-des-episodes) also omits the three later Disney+ releases.
+
+**Next step:** Recheck the guide and season listings for additions, then confirm new episode links by production code or by title and release date.

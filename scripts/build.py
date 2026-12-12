@@ -468,6 +468,8 @@ def render_episode_guide(catalog):
                     links.append('<span class="no-link" data-i18n="noWikiEnglish">No standalone English Wikipedia article</span>')
             else:
                 name = {"tvdb_movie": "TVDB Movie",
+                        "simpsonspark": "Simpsons Park",
+                        "simpsonspark_part_2": "Simpsons Park (2)",
                         "wikipedia": "Wikipedia (English)",
                         "wikipedia_fr": "Wikipedia (French)"}.get(site, site.replace("_", " ").title())
                 i18n = {"wikipedia": "wikiEnglish", "wikipedia_fr": "wikiFrench"}.get(site)

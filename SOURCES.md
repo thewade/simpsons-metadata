@@ -148,8 +148,22 @@ refreshing the sources.
 
 ### Simpsons Park cross-check
 
+On 2026-12-12, the [episode guide](https://simpsonspark.com/guide-des-episodes)
+supplied 798 direct episode-page references for 797 records. Coverage includes
+all 794 numbered episodes from `s01e01` through `s37e08` and the first three
+full-length Disney+ exclusives. The combined `sdpe01` record links to part one
+in `links.simpsonspark` and part two in `links.simpsonspark_part_2`.
+
+For future refreshes, take each URL from the guide row and match by production
+code, checking the overall number, titles and US date against the local record.
+For `s25e15`, the overall number, titles and US date established the match
+despite the code difference. Compare French guide titles with `fr-FR`; consult
+individual episode pages for regional dates and Québec titles. The
+[discrepancy log](DISCREPANCIES.md#simpsons-park-episode-guide-cross-check-2026-12-12)
+records the observed conflicts and coverage gaps.
+
 The [Simpsons Park episode guide](https://www.simpsonspark.com/guide-des-episodes)
-and its individual episode pages provide a secondary source for dates. On
+and its individual episode pages also provide a secondary source for dates. On
 2026-11-02, their season/episode numbers, production codes, and flag-marked
 broadcast dates were checked for the seven records that the MediaWiki importer
 could not identify confidently, and for the two France dates that preceded the
