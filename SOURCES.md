@@ -236,7 +236,8 @@ recorded France television date, when available. It includes Disney+ dates for
 reference and keeps the original INA dates alongside civil dates in
 `broadcasts.csv` for slots past midnight. `broadcasts.csv` preserves direct
 notice URLs for repeats, same-day airings, and unresolved title matches.
-`--verify-status` reads the labels on same-day and earlier candidate notices.
+`--verify-status` reads the labels on same-day and earlier candidate notices
+and on the earliest notices for episodes with reviewed matches.
 An earlier match or a same-day repeat label merits review. A later airing
 alone gives no evidence against the recorded date. The reports are local
 research outputs, and the audit does not edit episode records.
@@ -251,6 +252,33 @@ with a repeat label on that date, 14 with an earlier television airing, and
 remaining 189 had no accepted episode match. See the
 [date audit entries](DISCREPANCIES.md#inathèque-catalogue-wide-date-audit-checked-2026-12-12)
 for the individual conflicts.
+
+#### Fuzzy follow-up for seasons 1–30 (checked 2026-12-12)
+
+The follow-up ranked unmatched catalogue titles by similarity to the French and
+English episode titles, searched the recorded broadcast days, and checked
+alternate spellings and synopsis terms. Matches were accepted against a
+synopsis, bilingual notice, or episode guide and schedule context. Similarity
+scores only generated candidates.
+
+The [reviewed match table](scripts/ina_episode_matches.csv) gives the audit
+script direct notice references. A title rule applies to the complete
+normalized catalogue title. A notice rule applies to a single reviewed
+broadcast, which keeps ambiguous titles such as *L'enfer du jeu* and *Kamp
+Krusty* from matching every airing under that title. Disputed notices remain
+unassigned. See the [variants and date findings](DISCREPANCIES.md#ina-fuzzy-match-follow-up-checked-2026-12-12).
+
+The refreshed audit matched 661 of 822 episode records to 35,512 notices. The
+28 newly matched records include 13 with a first-broadcast label on the
+recorded France date, seven with a repeat on that date, and eight with later
+airings only. One of the original 29 remains unmatched. Searches by alternate
+title, Duffman and Duff, and programme code TABF10 did not identify a TV
+broadcast for [s26e17](data/episodes/s26e17.json). The
+[W9 notices for the 2018-09-22 run](https://catalogue.ina.fr/doc/TV-RADIO/SA_758716.015/police-du-ciel)
+go from episode 16 directly to [episode 18](https://catalogue.ina.fr/doc/TV-RADIO/SA_758716.016/maman-bulldozer),
+as does the [published schedule](https://tv-programme.com/w9/samedi-22-septembre-2018/).
+The recorded 2020-04-07 France release is identified as Disney+ in the
+[episode reference](https://fr.wikipedia.org/wiki/Le_Nouveau_Duffman).
 
 ### French Wikipedia production code audit
 

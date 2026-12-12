@@ -18,6 +18,7 @@ from urllib.parse import urlencode, urlsplit
 from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
+REVIEWED_MATCHES = Path(__file__).with_name("ina_episode_matches.csv")
 CATALOGUE = "https://catalogue.ina.fr/docListe/TV-RADIO/"
 COLLECTIONS = ("TVNAT", "TVSAT")
 STATUS_FIELD = re.compile(r'<td id="STADIF"[^>]*>(.*?)</td>', re.DOTALL)
@@ -165,7 +166,29 @@ def read_notices(collections, start, end, cache):
     return notices.values()
 
 
+def reviewed_matches(episodes):
+    by_title, by_notice = {}, {}
+    with REVIEWED_MATCHES.open(encoding="utf-8", newline="") as handle:
+        for row in csv.DictReader(handle):
+            episode_id, title, url, scope = (row[field] for field in (
+                "episode_id", "catalogue_title", "notice_url", "scope"
+            ))
+            if not url.startswith("https://catalogue.ina.fr/doc/TV-RADIO/"):
+                raise ValueError(f"Expected a direct INA notice URL: {url}")
+            if scope == "exclude" and not episode_id:
+                index, key = by_notice, url
+            elif episode_id in episodes and scope in ("notice", "title"):
+                index, key = (by_title, title_key(title)) if scope == "title" else (by_notice, url)
+            else:
+                raise ValueError(f"Invalid reviewed INA match: {row}")
+            if not key or key in index:
+                raise ValueError(f"Missing or duplicate reviewed INA match: {row}")
+            index[key] = episode_id
+    return by_title, by_notice
+
+
 def match_notices(notices, episodes):
+    reviewed_titles, reviewed_notices = reviewed_matches(episodes)
     title_ids = defaultdict(set)
     for episode_id, episode in episodes.items():
         for language in ("en", "fr-FR"):
@@ -175,20 +198,29 @@ def match_notices(notices, episodes):
 
     for notice in notices:
         title = notice["catalogue_title"]
-        candidates = [title_ids[key] for part in [title, *title.split(" = ")]
-                      if (key := episode_title_key(part)) in title_ids]
-        episode_ids = set.intersection(*candidates) if candidates else set()
-        if len(episode_ids) == 1:
+        url = notice["notice_url"]
+        if url in reviewed_notices and not reviewed_notices[url]:
+            yield "", "disputed_notice", notice
+            continue
+        episode_id = reviewed_notices.get(url) or reviewed_titles.get(title_key(title))
+        match = "reviewed_match"
+        if not episode_id:
+            candidates = [title_ids[key] for part in [title, *title.split(" = ")]
+                          if (key := episode_title_key(part)) in title_ids]
+            episode_ids = set.intersection(*candidates) if candidates else set()
+            if len(episode_ids) != 1:
+                reason = "ambiguous_title" if candidates else "unmatched_title"
+                yield "", reason, notice
+                continue
             episode_id = next(iter(episode_ids))
-            dates = [release["date"] for release in episodes[episode_id].get("releases", [])
-                     if release.get("language") == "en" and "date" in release]
-            if dates and notice["civil_date"] < min(dates):
-                yield "", "before_original", notice
-            else:
-                yield episode_id, "title_match", notice
+            match = "title_match"
+
+        dates = [release["date"] for release in episodes[episode_id].get("releases", [])
+                 if release.get("language") == "en" and "date" in release]
+        if dates and notice["civil_date"] < min(dates):
+            yield "", "before_original", notice
         else:
-            reason = "ambiguous_title" if candidates else "unmatched_title"
-            yield "", reason, notice
+            yield episode_id, match, notice
 
 
 def date_review(episode, notices):
@@ -262,6 +294,8 @@ def add_statuses(reviews, broadcasts, cache):
     }
     urls.update(row["earliest_url"] for row in reviews
                 if row["finding"] == "possible_earlier_television_airing")
+    reviewed_ids = {row["episode_id"] for row in broadcasts if row["match"] == "reviewed_match"}
+    urls.update(row["earliest_url"] for row in reviews if row["episode_id"] in reviewed_ids)
     urls = sorted(urls)
     print(f"Reading broadcast status from {len(urls)} direct notices", flush=True)
     with ThreadPoolExecutor(max_workers=4) as executor:
